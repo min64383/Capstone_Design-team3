@@ -335,6 +335,7 @@ object ConfigLoader {
                     rawGateChi2 = positive("rawGateChi2"),
                     maxGateRadiusM = positive("maxGateRadiusM"),
                     mergeVelChi2 = positive("mergeVelChi2"),
+                    maxUnmeasuredMs = positive("maxUnmeasuredMs"),
                 )
             },
             repPoint = root.section("repPoint") {

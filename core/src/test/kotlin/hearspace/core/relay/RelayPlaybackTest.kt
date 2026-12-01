@@ -140,7 +140,7 @@ class RelayPlaybackTest {
 
     @Test
     fun `⑥ 나이가 허용치를 넘은 음원은 소리가 0이고, 표본이 끊김 기준보다 늙으면 끊김이다`() {
-        val samples = (0 until 50).map { i -> RelaySample(s10T0 + i * stepNs, GuidanceState.NORMAL, 0f, false, listOf(cmd(1, 20f, 0.8f, Band.STOP, 600f))) }
+        val samples = (0 until 50).map { i -> RelaySample(s10T0 + i * stepNs, GuidanceState.NORMAL, 0f, false, listOf(cmd(1, 20f, 0.8f, Band.STOP, config.policy.maxInfoAgeMs + 100f))) }
         val lastT = samples.last().tNs
         var sawLive = false
         var sawLost = false

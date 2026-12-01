@@ -55,7 +55,7 @@ class Tracker(
     private val mapCfg: MapConfig? = null,
     /** 칼만 측정·후보 묶음의 최소 칸 수(`cluster.minSamples`). */
     private val minSamples: Int = 5,
-    /** 정보 나이 허용치(ns, `policy.maxInfoAgeMs`): M58 `track.existFrom` RAW면 마지막 측정이 이보다 오래된 움직이는 track은 내지 않는다. */
+    /** 측정 없이 버티는 최대 시간(ns, `track.maxUnmeasuredMs`): M58 `track.existFrom` RAW면 마지막 측정이 이보다 오래된 움직이는 track은 내지 않는다. */
     private val maxInfoAgeNs: Long = Long.MAX_VALUE,
     /** 원시 측정 덩어리 간격(m, `cluster.epsM`, M59 `track.rawAssociation` NEAREST_BLOB). */
     private val clusterEpsM: Float = 0.15f,

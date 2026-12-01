@@ -62,7 +62,7 @@ class ConfigLoaderTest {
         )
         assertEquals(TrackConfig(0.3f, 0.3f, 2, 3, 2, 0f, 0.3f, true, false, 0), c.track)
         assertEquals(RepPointConfig(RepStrategy.CORRIDOR_BAND, 0.20f), c.repPoint)
-        assertEquals(PolicyConfig(1.0f, 2.5f, 3.0f, 0.15f, 1, 500f), c.policy) // 정보 나이 한도: M32 350 → 2026-10-30 500 ms(사용자 결정, 기기 처리 지연)
+        assertEquals(PolicyConfig(1.0f, 2.5f, 3.0f, 0.15f, 1, 900f), c.policy) // 정보 나이 한도: M32 350 → 2026-10-30 500 → 2026-12-01 900 ms(사용자 결정, 기기 처리 지연·발열)
         assertEquals(StateConfig(10, 0.5f, 3.0f, 15.0f, 600f), c.state)
         assertEquals(
             AudioConfig(
@@ -177,7 +177,7 @@ class ConfigLoaderTest {
     fun `safety keys cannot silence guidance or accept stale information (M40)`() {
         assertConfigError("policy.maxInfoAgeMs", """{ "policy": { "maxInfoAgeMs": 100000 } }""")
         assertConfigError("policy.maxInfoAgeMs", """{ "policy": { "maxInfoAgeMs": 1000 } }""") // 1 m/s × 1 s = stopM 1.0
-        assertConfigError("slowPath.maxRateHz", """{ "slowPath": { "maxRateHz": 2 } }""") // 500 ms ≥ 350 ms
+        assertConfigError("slowPath.maxRateHz", """{ "slowPath": { "maxRateHz": 1 } }""") // 1000 ms ≥ 900 ms
         assertConfigError("audio.limiterCeiling", """{ "audio": { "limiterCeiling": 0 } }""")
         assertConfigError("audio.masterGainDb", """{ "audio": { "masterGainDb": -200 } }""")
         load("""{ "policy": { "maxInfoAgeMs": 400 }, "slowPath": { "maxRateHz": 10 } }""") // M10 후보·M13.4 상한은 그대로 통과

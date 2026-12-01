@@ -42,7 +42,7 @@ class FarTracker(
     private val track: TrackConfig,
     /** 출력에 필요한 측정 수(`map.minHits`, M48 움직이는 track 출력 문턱과 같음). */
     private val minMeas: Int,
-    /** 정보 나이 허용치(ns, `policy.maxInfoAgeMs`): 마지막 측정이 이보다 오래되면 지운다. */
+    /** 측정 없이 버티는 최대 시간(ns, `track.maxUnmeasuredMs`): 마지막 측정이 이보다 오래되면 지운다. */
     private val maxInfoAgeNs: Long,
 ) {
     private class FarTrack(val id: Int, val label: Int, val filter: MotionFilter) {
