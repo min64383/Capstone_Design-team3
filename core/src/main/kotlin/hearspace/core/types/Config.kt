@@ -804,6 +804,14 @@ data class StateConfig(
     val maxSpeedMps: Float,
     /** 연속 자세 사이 회전 각속도가 이보다 크면 자세 불연속으로 본다. */
     val maxAngularSpeedDps: Float,
+    /**
+     * 안내 도중 확인 불가에서 경고(UNKNOWN 알림)를 내기까지의 시간(s, 2026-12-01). 그 전에는 [checkingTickS]마다 대기음(WAITING)만 낸다.
+     * 1.5 = 12-01 리허설 S10 5분 걷기에서 900 ms 한도로 남는 끊김 10번 중 9번(0.4~1.3 s)을 가볍게 넘기는 값(Claude 의견, 사용자 승인).
+     * 0이면 예전처럼 들어가자마자 경고. 자세 불연속(지도 초기화)은 이 값과 상관없이 바로 경고한다.
+     */
+    val checkingS: Float = 1.5f,
+    /** 짧은 끊김 동안 대기음 간격(s). 끊긴 동안 계속 들려 무음이 안전으로 들리지 않게(§2.2-5). */
+    val checkingTickS: Float = 0.5f,
 )
 
 /** 오디오 렌더링 설정. */

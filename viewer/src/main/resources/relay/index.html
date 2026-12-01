@@ -170,6 +170,19 @@ function draw() {
       if (!still) anim = requestAnimationFrame(draw);
       break;
     }
+    case 'Checking': { // 짧은 끊김: 준비 고리와 같은 모양을 작고 흐리게, 움직이지 않게(120칸, 110)
+      u = Math.min(110, room) / 120;
+      g.globalAlpha = 0.35;
+      g.fillStyle = COLOR.text;
+      for (let i = 0; i < 6; i++) {
+        const a = (-90 + 60 * i) * Math.PI / 180;
+        g.beginPath();
+        g.arc(cx + 42 * u * Math.cos(a), cy + 42 * u * Math.sin(a), 13 * u, 0, 2 * Math.PI);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      break;
+    }
     case 'FloorCheck': { // 주의 세모 + 느낌표(100칸, 150)
       u = Math.min(150, room) / 100;
       g.translate(cx - 50 * u, cy - 46 * u);

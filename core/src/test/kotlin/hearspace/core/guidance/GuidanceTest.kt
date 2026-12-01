@@ -18,6 +18,7 @@ import hearspace.core.types.Config
 import hearspace.core.types.ConfigLoader
 import hearspace.core.types.GuidanceOutput
 import hearspace.core.types.GuidanceState
+import hearspace.core.types.LossLevel
 import hearspace.core.types.HeightClass
 import hearspace.core.types.MapHealth
 import hearspace.core.types.Obstacle
@@ -155,17 +156,21 @@ class GuidanceTest {
     }
 
     @Test
-    fun `SC-10 tracking loss - UNKNOWN at once, one alert, silence, then READY and map scale`() {
-        val spec = Scenes.SC10 // 1.0~2.0 s 추적 상실
+    fun `SC-10 tracking loss - UNKNOWN at once, short loss ticks only, silence, then back without READY and map scale`() {
+        val spec = Scenes.SC10 // 1.0~2.0 s 추적 상실(1 s < checkingS 1.5 s: 짧은 끊김, 2026-12-01)
         val steps = runGuidance(spec, configFor(spec))
         val lost = steps.filter { it.f.tS in 1.0f..2.0f }
         assertTrue(lost.all { it.out.state == GuidanceState.UNKNOWN && it.out.commands.isEmpty() })
-        assertEquals(AlertKind.UNKNOWN, lost.first().out.alert, "alert on the first lost frame")
-        assertEquals(1, lost.count { it.out.alert == AlertKind.UNKNOWN }) // 1 s < unknownRepeatS 3 s
+        assertTrue(lost.all { it.out.loss == LossLevel.CHECKING })
+        assertEquals(AlertKind.WAITING, lost.first().out.alert, "tick on the first lost frame")
+        val ticks = lost.filter { it.out.alert != null }
+        assertTrue(ticks.all { it.out.alert == AlertKind.WAITING }, "no warning in a short loss: ${ticks.map { it.out.alert }}")
+        assertEquals(3, ticks.size) // 1.0, 1.5, 2.0 s (checkingTickS 0.5, 상실 구간 끝 포함)
         val after = steps.filter { it.f.tS > 2.0f }
-        val ready = after.first { it.out.alert == AlertKind.READY }
-        assertTrue(ready.f.tS - 2.0f < 0.6f, "recovered at ${ready.f.tS}")
-        assertEquals(MapAction.SCALE, ready.action)
+        val back = after.first { it.out.state != GuidanceState.UNKNOWN }
+        assertTrue(back.f.tS - 2.0f < 0.6f, "recovered at ${back.f.tS}")
+        assertEquals(MapAction.SCALE, back.action)
+        assertTrue(after.none { it.out.alert == AlertKind.READY }, "short loss returns without READY")
         assertTrue(after.last().out.commands.isNotEmpty())
     }
 
@@ -199,7 +204,8 @@ class GuidanceTest {
         assertTrue(firstUnknown.f.tS - t0 in (a - 0.1f)..(a + 0.05f), "UNKNOWN at +${firstUnknown.f.tS - t0}")
         assertTrue(firstDegraded.out.commands.isNotEmpty()) // DEGRADED: 음원 유지
         assertTrue(frozen.filter { it.out.state == GuidanceState.UNKNOWN }.all { it.out.commands.isEmpty() })
-        assertTrue(steps.any { it.f.tS > 2.0f && it.out.alert == AlertKind.READY })
+        assertEquals(AlertKind.WAITING, firstUnknown.out.alert) // 짧은 끊김: 대기음(2026-12-01)
+        assertTrue(steps.any { it.f.tS > 2.0f && it.out.state == GuidanceState.NORMAL })
     }
 
     @Test
@@ -244,10 +250,12 @@ class GuidanceTest {
     fun `audio blocks repeating the same pose do not speed up recovery`() {
         val spec = Scenes.SC10
         val c = configFor(spec)
-        fun readyTimes(blocks: Int) = runGuidance(spec, c, blocksPerFrame = blocks).filter { it.out.alert == AlertKind.READY }.map { it.f.tS }
-        val perFrame = readyTimes(1)
+        // 준비 완료와 끊김 뒤 복귀 시각(짧은 끊김은 READY 없이 상태만 돌아온다, 2026-12-01)
+        fun backTimes(blocks: Int) = runGuidance(spec, c, blocksPerFrame = blocks).zipWithNext()
+            .filter { (a, b) -> a.out.state == GuidanceState.UNKNOWN && b.out.state != GuidanceState.UNKNOWN }.map { it.second.f.tS }
+        val perFrame = backTimes(1)
         assertEquals(2, perFrame.size, "start + recovery after loss")
-        assertEquals(perFrame, readyTimes(6))
+        assertEquals(perFrame, backTimes(6))
     }
 }
 
@@ -355,9 +363,10 @@ class WaitingAlertTest {
     fun `floor unknown after a loss keeps the unknown repeat, not READY (M40)`() {
         val sm = StateMachine(config.state, config.policy.maxInfoAgeMs)
         sm.run(0L, 20, TrackingState.TRACKING)
-        sm.run(20 * frameNs, 5, TrackingState.PAUSED) // 확인 불가 알림
+        sm.run(20 * frameNs, 5, TrackingState.PAUSED) // 확인 불가(짧은 끊김 대기음)
         val alerts = sm.run(25 * frameNs, 300, TrackingState.TRACKING, health = MapHealth.DEGRADED).map { it.second }
-        assertEquals(listOf(AlertKind.UNKNOWN), alerts.distinct())
+        assertEquals(listOf(AlertKind.WAITING, AlertKind.UNKNOWN), alerts.distinct()) // 대기음 → checkingS에 경고 → 반복
+        assertTrue(AlertKind.READY !in alerts)
         assertEquals(GuidanceState.UNKNOWN, sm.state)
     }
 
@@ -373,11 +382,44 @@ class WaitingAlertTest {
     }
 
     @Test
-    fun `loss during guidance gives unknown, not waiting`() {
+    fun `long loss during guidance - ticks until checkingS, then warning repeats, READY on return`() {
         val sm = StateMachine(config.state, config.policy.maxInfoAgeMs)
         sm.run(0L, 20, TrackingState.TRACKING)
-        val alerts = sm.run(20 * frameNs, 300, TrackingState.PAUSED).map { it.second }
-        assertEquals(listOf(AlertKind.UNKNOWN), alerts.distinct())
+        val t0 = 20 * frameNs
+        val alerts = sm.run(t0, 300, TrackingState.PAUSED) // 10 s
+        fun at(kind: AlertKind) = alerts.filter { it.second == kind }.map { Math.round((it.first - t0) / 1e8) / 10.0 }
+        val ticks = at(AlertKind.WAITING)
+        assertEquals(3, ticks.size) // checkingS 1.5 전: 0, 0.5, 1.0 s 언저리(프레임 33 ms 단위라 조금씩 밀린다)
+        assertTrue(ticks.zipWithNext().all { (a, b) -> b - a in 0.45..0.65 } && ticks.last() < 1.5, "$ticks")
+        val warns = at(AlertKind.UNKNOWN) // checkingS 1.5에 경고 → unknownRepeatS 3마다(프레임 단위)
+        assertEquals(3, warns.size, "$warns")
+        assertTrue(warns[0] in 1.5..1.6 && warns.zipWithNext().all { (a, b) -> b - a in 2.95..3.1 }, "$warns")
+        assertEquals(LossLevel.LOST, sm.step(t0 + 300 * frameNs, true, TrackingState.PAUSED, false, 50f, MapHealth.OK, false).loss)
+        assertEquals(listOf(AlertKind.READY), sm.run(t0 + 301 * frameNs, 20, TrackingState.TRACKING).map { it.second })
+    }
+
+    @Test
+    fun `short loss during guidance - ticks only, no warning, no READY`() {
+        val sm = StateMachine(config.state, config.policy.maxInfoAgeMs)
+        sm.run(0L, 20, TrackingState.TRACKING)
+        val stale = config.policy.maxInfoAgeMs + 1f
+        val lost = sm.run(20 * frameNs, 30, TrackingState.TRACKING, age = stale) // 1 s 정보 만료
+        assertEquals(listOf(AlertKind.WAITING), lost.map { it.second }.distinct())
+        assertEquals(2, lost.size) // 0, 0.5 s
+        val back = sm.run(50 * frameNs, 20, TrackingState.TRACKING).map { it.second } // 복귀 프레임을 세는 동안도 대기음, READY·경고 없음
+        assertTrue(back.all { it == AlertKind.WAITING }, "$back")
+        assertEquals(GuidanceState.NORMAL, sm.state)
+    }
+
+    @Test
+    fun `pose jump during a short loss warns at once`() {
+        val sm = StateMachine(config.state, config.policy.maxInfoAgeMs)
+        sm.run(0L, 20, TrackingState.TRACKING)
+        assertEquals(AlertKind.WAITING, sm.run(20 * frameNs, 1, TrackingState.PAUSED).single().second)
+        val jump = sm.step(21 * frameNs, true, TrackingState.TRACKING, true, 50f, MapHealth.OK, false)
+        assertEquals(AlertKind.UNKNOWN, jump.alert)
+        assertEquals(MapAction.RESET, jump.mapAction)
+        assertEquals(LossLevel.LOST, jump.loss)
     }
 
     @Test

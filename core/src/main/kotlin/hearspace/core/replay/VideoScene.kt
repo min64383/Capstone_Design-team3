@@ -290,7 +290,7 @@ class VideoSceneRunner(
                     nextScreenNs += settings.screenRefreshMs * 1_000_000L
                     val talking = said.lastOrNull()?.takeIf { now >= it.startNs && now < it.endNs }?.text
                     val s = UserScreen.of(true, null, false, g.state, MapHealth.OK, g.commands.firstOrNull(), talking,
-                        config.sonify.heightLowM, config.sonify.heightHighM)
+                        config.sonify.heightLowM, config.sonify.heightHighM, g.loss)
                     if (s != lastScreen) { lastScreen = s; screens += now to s }
                 }
                 if (now >= nextTruthNs) {

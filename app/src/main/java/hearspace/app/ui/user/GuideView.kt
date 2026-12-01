@@ -67,6 +67,17 @@ internal class GuideView(context: Context) : View(context) {
                 fill.alpha = 255
                 if (animate) postInvalidateOnAnimation()
             }
+            UserScreen.Visual.Checking -> {
+                // 짧은 끊김: 준비 고리와 같은 모양을 작고 흐리게, 움직이지 않게(시안 120 칸, 110 dp)
+                val u = min(context.dp(110).toFloat(), room) / 120f
+                fill.color = white
+                fill.alpha = 90
+                for (i in 0 until 6) {
+                    val a = Math.toRadians(-90.0 + 60.0 * i)
+                    canvas.drawCircle(cx + 42 * u * Math.cos(a).toFloat(), cy + 42 * u * Math.sin(a).toFloat(), 13 * u, fill)
+                }
+                fill.alpha = 255
+            }
             UserScreen.Visual.FloorCheck -> {
                 // 주의 세모 + 느낌표(시안 100 칸 상자, 150 dp)
                 val u = min(context.dp(150).toFloat(), room) / 100f

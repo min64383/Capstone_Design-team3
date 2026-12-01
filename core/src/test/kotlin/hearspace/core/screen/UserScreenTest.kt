@@ -3,6 +3,7 @@ package hearspace.core.screen
 import hearspace.core.types.AudioCmd
 import hearspace.core.types.Band
 import hearspace.core.types.GuidanceState
+import hearspace.core.types.LossLevel
 import hearspace.core.types.MapHealth
 import hearspace.core.types.SoundKind
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -36,6 +37,25 @@ class UserScreenTest {
         for (state in listOf(null) + GuidanceState.entries) for (map in listOf(null) + MapHealth.entries)
             for (band in listOf(null) + Band.entries) for (paused in listOf(false, true))
                 add(running(state, paused, map, band, if (band == null) null else 30f))
+    }
+
+    @Test
+    fun `짧은 끊김은 안내 화면 그대로 화살표 칸만 확인 중, 긴 끊김은 잠시 멈춰 주세요`() {
+        fun unknown(loss: LossLevel) = UserScreen.of(running = true, notice = null, paused = false, state = GuidanceState.UNKNOWN,
+            mapHealth = MapHealth.OK, cmd = null, speech = null, heightLowM = LOW, heightHighM = HIGH, loss = loss)
+        val guiding = running(band = null)
+        val checking = unknown(LossLevel.CHECKING)
+        assertEquals(UserScreen.Visual.Checking, checking.visual)
+        assertEquals("확인 중", checking.label)
+        assertEquals(guiding.title, checking.title) // 다시 시작처럼 보이지 않게
+        assertEquals(guiding.spoken, checking.spoken) // TalkBack이 끊김마다 읽지 않게
+        assertEquals(guiding.hints, checking.hints)
+        assertNull(checking.detail)
+        val lost = unknown(LossLevel.LOST)
+        assertEquals("확인할 수 없어요", lost.title)
+        assertEquals("잠시 멈춰 주세요", lost.sub)
+        assertTrue(lost.spoken != guiding.spoken)
+        assertEquals("준비 중", unknown(LossLevel.NONE).title) // 시작·재개 대기는 그대로
     }
 
     @Test
