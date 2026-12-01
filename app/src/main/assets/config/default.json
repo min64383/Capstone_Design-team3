@@ -243,7 +243,8 @@
     "rawAssociation": "ALL",
     "rawGateChi2": 9.21,
     "maxGateRadiusM": 0.4,
-    "mergeVelChi2": 1000000
+    "mergeVelChi2": 1000000,
+    "maxUnmeasuredMs": 500
   },
   "repPoint": { "strategy": "CORRIDOR_BAND", "bandM": 0.20, "stableTies": false },
   "policy": {
@@ -252,7 +253,7 @@
     "silentMaxM": 3.0,
     "hysteresisM": 0.15,
     "maxSources": 1,
-    "maxInfoAgeMs": 500,
+    "maxInfoAgeMs": 900,
     "prioritizeStop": false,
     "ttcStopS": 1.0,
     "motionSigmaMultiple": 2.0,

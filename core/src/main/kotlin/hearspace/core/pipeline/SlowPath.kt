@@ -57,7 +57,7 @@ class SlowPath(
 
     private val tracker = Tracker(
         config.track, config.repPoint.strategy, if (config.track.reidLost) (config.map.maxUnseenS * 1e9).toLong() else 0L,
-        config.map, config.cluster.minSamples, (config.policy.maxInfoAgeMs * 1e6).toLong(), config.cluster.epsM,
+        config.map, config.cluster.minSamples, (config.track.maxUnmeasuredMs * 1e6).toLong(), config.cluster.epsM,
     )
 
     /** 움직이는 장애물(M48 정지·움직임 분해)을 켰는지. 고정 지도(정답 대입)에서는 쓰지 않는다. */
@@ -82,7 +82,7 @@ class SlowPath(
 
     /** 깊이 밖 사람의 발 접점 track(M53 `vision.footContact`). 끄면 null이라 출력이 지금과 같다. */
     private val far = if (config.vision.footContact) {
-        hearspace.core.tracking.FarTracker(config.vision, config.track, config.map.minHits, (config.policy.maxInfoAgeMs * 1e6).toLong())
+        hearspace.core.tracking.FarTracker(config.vision, config.track, config.map.minHits, (config.track.maxUnmeasuredMs * 1e6).toLong())
     } else null
 
     /** 마지막 [process]의 발 접점 기록(M53 `foot.csv`). */

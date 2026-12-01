@@ -20,7 +20,7 @@ class FarTrackerTest {
 
     /** 장면을 생성해 발 접점 track만 돌리고, 장마다 (움직인다고 본 track 수, 낸 출력 수)를 낸다. [floorAt]은 시각(s) → 앱 바닥 대신 넣을 바닥 높이. */
     private fun run(spec: SceneSpec, floorAt: (Float) -> Float): List<Pair<Int, Int>> {
-        val far = FarTracker(config.vision, config.track, config.map.minHits, (config.policy.maxInfoAgeMs * 1e6).toLong())
+        val far = FarTracker(config.vision, config.track, config.map.minHits, (config.track.maxUnmeasuredMs * 1e6).toLong())
         val out = ArrayList<Pair<Int, Int>>()
         var n = 0
         for (f in spec.generate().frames) {

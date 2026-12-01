@@ -159,9 +159,9 @@ class SignalTest {
     }
 
     @Test
-    fun `SP-28 evidence older than 500 ms is not spoken, and turning signals on keeps run logs and speech byte-identical`() {
-        // 전환이 확인된 장(초록 3장째)의 출력을 600 ms 뒤에 받으면 근거 나이 초과
-        val stale = run(33, stepAt = { i -> i == 32 }, lagNs = 600_000_000L) { i -> signal(red = i < 30, green = i >= 30) }.first
+    fun `SP-28 evidence older than the info-age limit is not spoken, and turning signals on keeps run logs and speech byte-identical`() {
+        // 전환이 확인된 장(초록 3장째)의 출력을 한도 + 100 ms 뒤에 받으면 근거 나이 초과
+        val stale = run(33, stepAt = { i -> i == 32 }, lagNs = ((config.policy.maxInfoAgeMs + 100f) * 1e6).toLong()) { i -> signal(red = i < 30, green = i >= 30) }.first
         assertTrue(stale.isEmpty(), stale.toString())
         val fresh = run(33, stepAt = { i -> i == 32 }, lagNs = 300_000_000L) { i -> signal(red = i < 30, green = i >= 30) }.first
         assertEquals(listOf(Signals.GREEN_TEXT), fresh.map { it.text })
