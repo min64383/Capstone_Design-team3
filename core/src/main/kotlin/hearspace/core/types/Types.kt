@@ -177,6 +177,13 @@ enum class GuidanceState { NORMAL, DEGRADED, UNKNOWN, PAUSED }
 /** 비공간 알림음 (§7.6: 시작, 준비 완료, 정지, 확인 불가, 준비 대기 중 반복음 — M9). */
 enum class AlertKind { START, READY, PAUSE, UNKNOWN, WAITING }
 
+/**
+ * 안내 도중 확인 불가의 단계(2026-12-01). 음원은 두 단계 모두 끈다(§2.2-4·5). 다른 것은 알리는 방식뿐:
+ * [CHECKING] = 들어간 뒤 `state.checkingS`까지(짧은 끊김, 똑 소리만), [LOST] = 그 뒤(경고음·진동·"잠시 멈춰 주세요").
+ * 시작·재개 뒤 준비 대기와 확인 불가가 아닐 때는 [NONE].
+ */
+enum class LossLevel { NONE, CHECKING, LOST }
+
 /** 핀홀 내부 파라미터(픽셀). C_cv 규약으로 역투영할 때 쓴다. */
 data class Intrinsics(
     val fx: Float,
@@ -311,5 +318,7 @@ data class GuidanceOutput(
     val headingDeg: Float,
     /** 상태 전이 시에만 값이 있다(1회 알림). */
     val alert: AlertKind?,
+    /** 안내 도중 확인 불가의 단계(화면이 짧은 끊김과 긴 끊김을 다르게 보인다). */
+    val loss: LossLevel = LossLevel.NONE,
 )
 

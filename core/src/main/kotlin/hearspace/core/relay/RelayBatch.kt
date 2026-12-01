@@ -126,7 +126,7 @@ data class RelayBatch(
                 o.fields["speech"].strOrNull())
         }
 
-        private val VISUALS = listOf(UserScreen.Visual.Logo, UserScreen.Visual.Preparing, UserScreen.Visual.FloorCheck, UserScreen.Visual.None,
+        private val VISUALS = listOf(UserScreen.Visual.Logo, UserScreen.Visual.Preparing, UserScreen.Visual.Checking, UserScreen.Visual.FloorCheck, UserScreen.Visual.None,
             UserScreen.Visual.Paused, UserScreen.Visual.Notice).associateBy(::visualName)
 
         private fun visualName(v: UserScreen.Visual) = when (v) {

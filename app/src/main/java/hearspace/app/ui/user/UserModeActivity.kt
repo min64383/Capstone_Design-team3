@@ -57,6 +57,7 @@ import hearspace.core.types.AlertKind
 import hearspace.core.types.Config
 import hearspace.core.types.ConfigException
 import hearspace.core.types.GuidanceState
+import hearspace.core.types.LossLevel
 import hearspace.core.types.MapHealth
 import java.io.File
 import java.text.SimpleDateFormat
@@ -572,8 +573,10 @@ class UserModeActivity : Activity(), GLSurfaceView.Renderer {
                 StatusSpeechPolicy.Status.START_FAILED else StatusSpeechPolicy.Status.STOPPED
             r == null -> if (endedByUser) StatusSpeechPolicy.Status.ENDED else StatusSpeechPolicy.Status.IDLE
             r.pipeline.paused || g?.state == GuidanceState.PAUSED -> StatusSpeechPolicy.Status.PAUSED
-            g == null || feeder.nowNs() - g.tBlockNs !in 0L..(config.policy.maxInfoAgeMs * 1_000_000.0).toLong() ||
-                g.state == GuidanceState.UNKNOWN -> StatusSpeechPolicy.Status.PREPARING
+            g == null || feeder.nowNs() - g.tBlockNs !in 0L..(config.policy.maxInfoAgeMs * 1_000_000.0).toLong() -> StatusSpeechPolicy.Status.PREPARING
+            // 짧은 끊김(2026-12-01): 상태 문장을 내지 않는다(대기음만). 긴 끊김은 지금처럼 "주변을 확인할 수 없습니다"
+            g.state == GuidanceState.UNKNOWN && g.loss == LossLevel.CHECKING -> StatusSpeechPolicy.Status.GUIDING
+            g.state == GuidanceState.UNKNOWN -> StatusSpeechPolicy.Status.PREPARING
             r.pipeline.snapshot.get()?.mapHealth == MapHealth.DEGRADED -> StatusSpeechPolicy.Status.FLOOR_CHECK
             else -> StatusSpeechPolicy.Status.GUIDING
         }
@@ -588,6 +591,7 @@ class UserModeActivity : Activity(), GLSurfaceView.Renderer {
             speech = speaking?.second,
             heightLowM = config.sonify.heightLowM,
             heightHighM = config.sonify.heightHighM,
+            loss = g?.loss ?: LossLevel.NONE,
         )
         if (s.spoken != spokenLine) {
             spokenLine = s.spoken

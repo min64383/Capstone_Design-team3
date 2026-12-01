@@ -84,7 +84,7 @@ class FastPath(
             policy.clear() // 확인 불가·정지 중에는 음원 없음(§2.2-5), 구간 기억도 버린다
             emptyList()
         }
-        return GuidanceOutput(nowNs, step.state, commands, h?.let { Heading.toDeg(it) } ?: Float.NaN, step.alert)
+        return GuidanceOutput(nowNs, step.state, commands, h?.let { Heading.toDeg(it) } ?: Float.NaN, step.alert, step.loss)
     }
 
     /** 지난 `track.userVelocityS` 동안의 머리 평균 속도(수평). 이력이 짧으면 0. */

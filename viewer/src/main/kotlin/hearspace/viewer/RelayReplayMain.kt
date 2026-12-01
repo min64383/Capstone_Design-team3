@@ -93,7 +93,7 @@ fun main(args: Array<String>) {
                     val b = r.blocks[i]
                     samples += RelaySample(live(b.tNs), b.g.state, b.g.headingDeg, speaking(b.tNs), b.g.commands)
                     val s = UserScreen.of(true, null, false, b.g.state, r.slowAt(b.tNs)?.snapshot?.mapHealth, b.g.commands.firstOrNull(), sayingAt(b.tNs),
-                        r.config.sonify.heightLowM, r.config.sonify.heightHighM)
+                        r.config.sonify.heightLowM, r.config.sonify.heightHighM, b.g.loss)
                     if (s != lastScreen) { lastScreen = s; screens += RelayScreen(live(b.tNs), s, null) }
                 }
                 grid += stepNs

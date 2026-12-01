@@ -366,6 +366,8 @@ object ConfigLoader {
                     unknownRepeatS = positive("unknownRepeatS"),
                     maxSpeedMps = positive("maxSpeedMps"),
                     maxAngularSpeedDps = positive("maxAngularSpeedDps"),
+                    checkingS = nonNegative("checkingS"),
+                    checkingTickS = positive("checkingTickS"),
                 )
             },
             audio = root.section("audio") {

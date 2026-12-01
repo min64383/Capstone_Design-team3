@@ -3,6 +3,7 @@ package hearspace.core.screen
 import hearspace.core.types.AudioCmd
 import hearspace.core.types.Band
 import hearspace.core.types.GuidanceState
+import hearspace.core.types.LossLevel
 import hearspace.core.types.MapHealth
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -46,6 +47,8 @@ data class UserScreen(
     sealed interface Visual {
         data object Logo : Visual
         data object Preparing : Visual
+        /** 짧은 끊김(2026-12-01): 화살표 칸의 흐린 작은 고리. 움직이지 않는다(번쩍이지 않게). */
+        data object Checking : Visual
         data object FloorCheck : Visual
         data object None : Visual
         data object Paused : Visual
@@ -69,10 +72,12 @@ data class UserScreen(
          * [running]: 안내 세션이 있음, [paused]: 사용자가 일시정지함, [state]: 마지막 안내 출력의 상태(없으면 null),
          * [mapHealth]: 마지막 지도 상태, [cmd]: 화살표로 보일 음원(빠른 경로 출력의 첫 음원 명령), [speech]: 지금 말하는 문장,
          * [heightLowM]·[heightHighM]: 높이 차를 소리 높낮이로 바꾸는 범위(`sonify`). 정보 줄의 높이 낱말을 이 범위의 세 구간으로 정한다.
+         * [loss]: 안내 도중 확인 불가의 단계. 짧은 끊김은 안내 화면 배치를 그대로 두고 화살표 칸만 "확인 중"으로 바꾼다(다시 시작처럼 보이지 않게,
+         * TalkBack 낱말도 "안내 중" 그대로), 긴 끊김은 "잠시 멈춰 주세요"(2026-12-01).
          */
         fun of(
             running: Boolean, notice: Notice?, paused: Boolean, state: GuidanceState?, mapHealth: MapHealth?,
-            cmd: AudioCmd?, speech: String?, heightLowM: Float, heightHighM: Float,
+            cmd: AudioCmd?, speech: String?, heightLowM: Float, heightHighM: Float, loss: LossLevel = LossLevel.NONE,
         ): UserScreen {
             if (!running) {
                 return if (notice != null) {
@@ -87,6 +92,14 @@ data class UserScreen(
             if (paused || state == GuidanceState.PAUSED) {
                 return UserScreen("일시정지", "소리 안내를 멈췄어요", Tone.PLAIN, Visual.Paused, null, Tone.PLAIN,
                     listOf("두 번 탭" to "재개", "길게 누르기" to "안내 종료"), idle = false, spoken = "일시정지", speech = said)
+            }
+            if (state == GuidanceState.UNKNOWN && loss == LossLevel.CHECKING) {
+                return UserScreen("안내 중", null, Tone.GUIDE, Visual.Checking, "확인 중", Tone.PLAIN, GUIDING, idle = false,
+                    spoken = "안내 중", speech = said)
+            }
+            if (state == GuidanceState.UNKNOWN && loss == LossLevel.LOST) {
+                return UserScreen("확인할 수 없어요", "잠시 멈춰 주세요", Tone.CAUTION, Visual.Preparing, null, Tone.PLAIN, GUIDING, idle = false,
+                    spoken = "주변을 확인할 수 없음", speech = said)
             }
             if (state == null || state == GuidanceState.UNKNOWN) {
                 return UserScreen("준비 중", "주변을 확인하고 있어요", Tone.PLAIN, Visual.Preparing, null, Tone.PLAIN, GUIDING, idle = false,

@@ -264,7 +264,9 @@
     "recoverScoreScale": 0.5,
     "unknownRepeatS": 3.0,
     "maxSpeedMps": 15.0,
-    "maxAngularSpeedDps": 600
+    "maxAngularSpeedDps": 600,
+    "checkingS": 1.5,
+    "checkingTickS": 0.5
   },
   "audio": {
     "sampleRate": 48000,
