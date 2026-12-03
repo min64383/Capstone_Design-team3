@@ -25,10 +25,6 @@ data class RelaySettings(
     /** 소리 고리 길이. 이만큼 뒤처진 청취자는 최신으로 건너뛴다. */
     val listenerLagMs: Int,
     val speechGainDb: Float,
-    val chatKeep: Int,
-    val chatMaxChars: Int,
-    val chatMinIntervalMs: Int,
-    val nickMaxChars: Int,
     val maxPages: Int,
     val sseKeepaliveS: Int,
     val clientStatsS: Int,
@@ -66,8 +62,7 @@ data class RelaySettings(
             val s = RelaySettings(
                 holdMs = int("holdMs"), lostMs = int("lostMs"), sampleHz = int("sampleHz"), batchMs = int("batchMs"),
                 clientBufferMs = int("clientBufferMs"), clientMaxBufferMs = int("clientMaxBufferMs"), listenerLagMs = int("listenerLagMs"),
-                speechGainDb = num("speechGainDb").toFloat(), chatKeep = int("chatKeep"), chatMaxChars = int("chatMaxChars"),
-                chatMinIntervalMs = int("chatMinIntervalMs", 0), nickMaxChars = int("nickMaxChars"), maxPages = int("maxPages"),
+                speechGainDb = num("speechGainDb").toFloat(), maxPages = int("maxPages"),
                 sseKeepaliveS = int("sseKeepaliveS"), clientStatsS = int("clientStatsS"), uploadMaxBytes = int("uploadMaxBytes"),
                 port = int("port", 0), bindHost = str("bindHost"), clipDir = str("clipDir"),
                 uploadKey = str("uploadKey"), viewKey = str("viewKey"),

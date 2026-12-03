@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>HEARSPACE 중계</title>
 <style>
@@ -36,15 +36,6 @@
   /* 조작 안내 칸: 페이지에서 할 수 없는 조작이라 글은 쓰지 않고 자리만(앱과 같은 배치). 화면이 작으면 이 칸부터 줄어든다 */
   #hints { flex: 0 100 88px; min-height: 0; }
   #notice { position: absolute; left: 0; right: 0; bottom: 0; font-size: 12.5px; color: var(--text2); padding: 0 26px 20px; white-space: pre-line; }
-  #chat { flex: 0 0 160px; border-top: 1px solid var(--outline); display: flex; flex-direction: column; min-height: 0; }
-  #msgs { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 12px; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
-  #msgs .nick { color: var(--text2); }
-  #msgs .sys { color: var(--text2); font-style: italic; }
-  #form { display: flex; gap: 6px; padding: 6px 8px 8px; min-width: 0; }
-  #form input, #form button { font: inherit; font-size: 16px; color: var(--text); background: #111111; border: 1px solid var(--outline); border-radius: 8px; padding: 8px; }
-  #nick { width: 5em; flex: none; }
-  #text { flex: 1 1 0; min-width: 0; width: 0; } /* 입력 칸 기본 폭(size 20)이 단추를 밀어내지 않게 */
-  #form button { flex: none; background: #222222; padding: 8px 12px; }
 </style>
 </head>
 <body>
@@ -61,19 +52,11 @@
     <div id="hints" class="slot"></div>
     <div id="notice" hidden></div>
   </div>
-  <div id="chat">
-    <div id="msgs" aria-live="polite"></div>
-    <form id="form" autocomplete="off">
-      <input id="nick" placeholder="별명" aria-label="별명">
-      <input id="text" placeholder="메시지 입력" aria-label="메시지">
-      <button type="submit">보내기</button>
-    </form>
-  </div>
 </div>
 <pre id="test-out" hidden></pre>
 <script>
 'use strict';
-// 서버가 넣는 설정(relay.json): rate, clientBufferMs, clientMaxBufferMs, lostMs, chatMaxChars, nickMaxChars, chatKeep, clientStatsS
+// 서버가 넣는 설정(relay.json): rate, clientBufferMs, clientMaxBufferMs, lostMs, clientStatsS
 const S = /*SETTINGS*/null;
 const Q = new URLSearchParams(location.search);
 const K = Q.get('k') || '';
@@ -240,40 +223,9 @@ function exclamation(g, u, top, bottom, dot, color) {
 // 앱 시안의 켜짐 곡선: 15%에서 가장 밝고 천천히 어두워진다(투명도 0.25 ~ 1)
 function pulse(f) { return f < 0.15 ? 0.25 + 0.75 * f / 0.15 : 1 - 0.75 * (f - 0.15) / 0.85; }
 new ResizeObserver(() => draw()).observe($('guide'));
-// Safari는 키보드가 열릴 때 viewport 설정을 따르지 않으므로 보이는 높이에 맞춘다
-if (window.visualViewport) visualViewport.addEventListener('resize', () => { $('app').style.height = visualViewport.height + 'px'; });
 
-// ---- 채팅 ----
-let CID = '';
+let CID = ''; // 페이지 통계(POST /stats)에서 이 페이지를 가리킨다
 try { CID = crypto.randomUUID(); } catch (e) { CID = String(Math.random()).slice(2) + String(Date.now()); }
-function addChat(m) {
-  const box = $('msgs');
-  const div = document.createElement('div');
-  if (m.sys) { div.className = 'sys'; div.textContent = m.text; } else {
-    const nick = document.createElement('span');
-    nick.className = 'nick';
-    nick.textContent = m.nick + ': ';
-    div.append(nick, m.text); // 글자로만(HTML로 해석하지 않음)
-  }
-  box.append(div);
-  while (box.childElementCount > S.chatKeep) box.firstElementChild.remove();
-  box.scrollTop = box.scrollHeight;
-}
-$('nick').maxLength = S.nickMaxChars;
-$('text').maxLength = S.chatMaxChars;
-try { $('nick').value = localStorage.getItem('relayNick') || ''; } catch (e) {}
-$('form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const nick = $('nick').value.trim(), text = $('text').value.trim();
-  if (!nick) { $('nick').focus(); return; }
-  if (!text) return;
-  try { localStorage.setItem('relayNick', nick); } catch (e2) {}
-  try {
-    const r = await fetch('chat?k=' + encodeURIComponent(K), { method: 'POST', body: JSON.stringify({ client: CID, nick, text }) });
-    if (r.status === 204) $('text').value = '';
-    else addChat({ sys: true, text: r.status === 429 ? '1초에 한 번만 보낼 수 있어요' : '보내지 못했어요(' + r.status + ')' });
-  } catch (e3) { addChat({ sys: true, text: '보내지 못했어요' }); }
-});
 
 // ---- 소리와 화면 맞추기 ----
 let ctx = null, node = null, started = false, startFrame = 0, played = 0, stats = null;
@@ -311,7 +263,7 @@ async function start() {
     await ctx.resume();
   } catch (e) {
     started = false;
-    addChat({ sys: true, text: '소리를 켜지 못했어요(' + e + ')' });
+    $('sub').textContent = '소리를 켜지 못했어요(' + e + ')'; // 시작 화면의 보조 줄. 다시 탭하면 다시 켠다
     return;
   }
   wake();
@@ -353,9 +305,9 @@ setInterval(() => {
 
 // ---- 시작 ----
 if (Q.get('test') === '1') {
-  // 페이지 시험(RelayPageTest): 주소 # 뒤의 화면 요소·채팅을 그리고, 그린 결과를 #test-out에 JSON으로 쓴다
+  // 페이지 시험(RelayPageTest): 주소 # 뒤의 화면 요소를 그리고, 그린 결과를 #test-out에 JSON으로 쓴다
   const fx = JSON.parse(decodeURIComponent(location.hash.slice(1)));
-  const out = { screens: [], settingsButton: !!document.querySelector('[aria-label="설정"]') };
+  const out = { screens: [], settingsButton: !!document.querySelector('[aria-label="설정"]'), inputs: document.querySelectorAll('input, textarea, form, button').length };
   const css = (id, p) => getComputedStyle($(id))[p];
   const rect = (id) => { const r = $(id).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
   const SLOTS = ['title', 'sub', 'guide', 'label', 'detail', 'speech', 'hints'];
@@ -372,15 +324,11 @@ if (Q.get('test') === '1') {
       slots: SLOTS.map((id) => rect(id).join(',')).join(' '), dist: rect('dDist')[0], hgt: rect('dHgt')[0], spkAt: rect('spk').join(','),
     });
   }
-  for (const m of fx.chats) addChat(m);
-  out.chatText = [...$('msgs').children].map((d) => d.textContent);
-  out.chatElements = $('msgs').querySelectorAll('b, i, script, img').length;
   $('test-out').textContent = JSON.stringify(out);
 } else {
   showStart();
   const es = new EventSource('events?k=' + encodeURIComponent(K));
   es.addEventListener('screen', (e) => onScreen(JSON.parse(e.data)));
-  es.addEventListener('chat', (e) => addChat(JSON.parse(e.data)));
   es.onopen = () => { sseDown = false; apply(); };
   es.onerror = () => { sseDown = true; apply(); };
   $('screen').addEventListener('click', () => start());

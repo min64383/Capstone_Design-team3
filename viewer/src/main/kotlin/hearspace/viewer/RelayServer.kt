@@ -103,7 +103,7 @@ object RelayFiles {
 
 /**
  * 데모 중계 서버(M66 설계 3.5~3.7절, 표 4). JDK 내장 HTTP 서버로 업로드를 받고, 렌더 스레드 하나가 서버 시계에 맞춰 [RelayPlayback]으로
- * 블록을 만들어 소리 고리에 넣는다. 모든 청취자는 같은 고리를 읽으므로 같은 번호의 바이트가 같다. 화면·끊김·채팅은 SSE 사건 고리로 보낸다.
+ * 블록을 만들어 소리 고리에 넣는다. 모든 청취자는 같은 고리를 읽으므로 같은 번호의 바이트가 같다. 화면·끊김은 SSE 사건 고리로 보낸다.
  * 알고리즘(재생 규칙)은 core에 있고 여기는 받고 흘리기만 한다. [runDir]이 null이면 기록을 남기지 않는다(시험).
  */
 class RelayServer(
@@ -119,11 +119,9 @@ class RelayServer(
     private val rate = playback.sampleRate
     private val audio = Ring<ByteArray>(maxOf(1, (settings.listenerLagMs.toLong() * rate / 1000 / n).toInt()))
     private val events = Ring<String>(256)
-    private val recentChat = ArrayDeque<String>()
     @Volatile private var currentScreen = screenFrame(0, false, null)
     private val audioPages = AtomicInteger()
     private val ssePages = AtomicInteger()
-    private val lastChatMs = ConcurrentHashMap<String, Long>()
     /** 2 s 넘게 뒤처져 건너뛴 블록 수(모든 청취자 합). */
     val listenerSkips = AtomicLong()
     private val missingSeen = ConcurrentHashMap.newKeySet<String>()
@@ -133,8 +131,7 @@ class RelayServer(
     private val http: HttpServer = HttpServer.create(InetSocketAddress(settings.bindHost, settings.port), 0)
     private val page: String = javaClass.getResource("/relay/index.html")!!.readText().replace("/*SETTINGS*/null", MiniJson.write(obj(
         "rate" to JsonNumber(rate.toDouble()), "clientBufferMs" to num(settings.clientBufferMs), "clientMaxBufferMs" to num(settings.clientMaxBufferMs),
-        "lostMs" to num(settings.lostMs), "chatMaxChars" to num(settings.chatMaxChars), "nickMaxChars" to num(settings.nickMaxChars),
-        "chatKeep" to num(settings.chatKeep), "clientStatsS" to num(settings.clientStatsS),
+        "lostMs" to num(settings.lostMs), "clientStatsS" to num(settings.clientStatsS),
     ), pretty = false))
     private val worklet: ByteArray = javaClass.getResource("/relay/worklet.js")!!.readBytes()
     private val logo = File(Repo.root, "app/src/main/res/drawable-xxhdpi/logo_run.png")
@@ -184,7 +181,6 @@ class RelayServer(
                 for (text in b.missing) if (missingSeen.add(text)) {
                     runDir?.let { File(it, "missing.txt").appendText(text + "\n") }
                     println("relay: speech clip missing: $text")
-                    publishChat(chatFrame("", "말 한 줄이 소리 모음에 없어 빠졌어요", sys = true))
                 }
                 last = b
                 k++
@@ -225,7 +221,6 @@ class RelayServer(
                 "GET /logo.png" -> if (logo.isFile) send(ex, 200, "image/png", logo.readBytes()) else send(ex, 404)
                 "GET /audio" -> if (view) streamAudio(ex) else send(ex, 403)
                 "GET /events" -> if (view) streamEvents(ex) else send(ex, 403)
-                "POST /chat" -> if (view) chat(ex) else send(ex, 403)
                 "POST /stats" -> if (view) clientStats(ex) else send(ex, 403)
                 "POST /upload" -> if (ok(q["k"], settings.uploadKey)) upload(ex) else send(ex, 403)
                 else -> send(ex, 404)
@@ -269,9 +264,7 @@ class RelayServer(
             ex.responseHeaders.add("Cache-Control", "no-store")
             ex.sendResponseHeaders(200, 0)
             val os = ex.responseBody
-            val hello = StringBuilder(currentScreen)
-            synchronized(recentChat) { recentChat.forEach { hello.append(it) } }
-            os.write(hello.toString().toByteArray()); os.flush()
+            os.write(currentScreen.toByteArray()); os.flush()
             while (running) {
                 val (next, frames, _) = events.take(k, settings.sseKeepaliveS * 1000L)
                 os.write((if (frames.isEmpty()) ": keepalive\n\n" else frames.joinToString("")).toByteArray())
@@ -281,31 +274,6 @@ class RelayServer(
         } finally {
             ssePages.decrementAndGet()
         }
-    }
-
-    private fun chat(ex: HttpExchange) {
-        val body = body(ex, 4096) ?: return send(ex, 413)
-        val o = runCatching { MiniJson.parse(String(body, Charsets.UTF_8)) as JsonObject }.getOrNull() ?: return send(ex, 400)
-        fun field(k: String) = (o.fields[k] as? JsonString)?.value?.replace(Regex("[\\p{Cntrl}]"), " ")?.trim()
-        val client = field("client")
-        val nick = field("nick")
-        val text = field("text")
-        if (client.isNullOrEmpty() || client.length > 64 || nick == null || text == null) return send(ex, 400)
-        if (nick.codePointCount(0, nick.length) !in 1..settings.nickMaxChars || text.codePointCount(0, text.length) !in 1..settings.chatMaxChars) return send(ex, 400)
-        val nowMs = clock() / 1_000_000
-        val prev = lastChatMs[client]
-        if (prev != null && nowMs - prev < settings.chatMinIntervalMs) return send(ex, 429)
-        lastChatMs[client] = nowMs
-        publishChat(chatFrame(nick, text, sys = false))
-        send(ex, 204)
-    }
-
-    private fun publishChat(frame: String) {
-        synchronized(recentChat) {
-            recentChat.addLast(frame)
-            while (recentChat.size > settings.chatKeep) recentChat.removeFirst()
-        }
-        events.publish(frame)
     }
 
     private fun clientStats(ex: HttpExchange) {
@@ -383,9 +351,6 @@ class RelayServer(
         /** 화면 사건: 그 블록의 프레임 번호, 끊김 여부, 화면 요소(없으면 null). */
         fun screenFrame(frame: Long, live: Boolean, screen: RelayScreen?) = "event: screen\ndata: " + MiniJson.write(obj(
             "frame" to JsonNumber(frame.toDouble()), "live" to JsonBool(live), "screen" to screen?.let(RelayBatch::screenJson)), pretty = false) + "\n\n"
-
-        fun chatFrame(nick: String, text: String, sys: Boolean) = "event: chat\ndata: " + MiniJson.write(obj(
-            "nick" to JsonString(nick), "text" to JsonString(text), "sys" to JsonBool(sys)), pretty = false) + "\n\n"
     }
 }
 
