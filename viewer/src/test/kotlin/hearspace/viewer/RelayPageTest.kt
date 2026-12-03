@@ -27,8 +27,8 @@ import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
 /**
- * 중계 페이지(M66 설계 표 8의 ④와 ⑤ 일부): 화면 없는 Edge·Chrome으로 페이지를 열어(`--dump-dom`), 앱 화면 요소의 모든 갈래를
- * 그린 결과가 앱 `UserModeActivity.show()` 규칙(설계 표 5)과 같은지, 채팅 글이 HTML로 해석되지 않는지 본다. 브라우저가 없으면 건너뛴다.
+ * 중계 페이지(M66 설계 표 8의 ④): 화면 없는 Edge·Chrome으로 페이지를 열어(`--dump-dom`), 앱 화면 요소의 모든 갈래를
+ * 그린 결과가 앱 `UserModeActivity.show()` 규칙(설계 표 5)과 같은지, 입력 칸(채팅, 최종 데모에서 뺌)이 없는지 본다. 브라우저가 없으면 건너뛴다.
  */
 class RelayPageTest {
     @TempDir lateinit var tmp: File
@@ -96,17 +96,13 @@ class RelayPageTest {
     }
 
     @Test
-    fun `④ 페이지는 앱 화면 요소의 모든 갈래를 앱 규칙대로 그리고 설정 단추가 없으며, ⑤ 채팅 글은 글자로만 보인다`() {
+    fun `④ 페이지는 앱 화면 요소의 모든 갈래를 앱 규칙대로 그리고 설정 단추와 입력 칸이 없다`() {
         val exe = browser()
         assumeTrue(exe != null, "no Edge/Chrome for the page test")
         val settings = RelaySettings.load(RelayFiles.base.readText(), listOf("""{"port": 0, "uploadKey": "u", "viewKey": "v", "clipDir": "${File(tmp, "c").invariantSeparatorsPath}"}"""))
         RelayServer(settings, null).use { server ->
             val fixture = JsonObject(linkedMapOf(
                 "screens" to JsonArray(cases.map { RelayBatch.screenJson(RelayScreen(0, it, notice)) }),
-                "chats" to JsonArray(listOf(
-                    JsonObject(linkedMapOf("nick" to JsonString("청중"), "text" to JsonString("<b>굵게</b><img src=x><script>bad()</script>"), "sys" to JsonBool(false))),
-                    JsonObject(linkedMapOf("nick" to JsonString(""), "text" to JsonString("말 한 줄이 소리 모음에 없어 빠졌어요"), "sys" to JsonBool(true))),
-                )),
             ))
             val url = "http://127.0.0.1:${server.port}/?k=v&test=1#" + URLEncoder.encode(MiniJson.write(fixture, pretty = false), Charsets.UTF_8).replace("+", "%20")
             val p = ProcessBuilder(exe!!.path, "--headless", "--disable-gpu", "--no-first-run", "--user-data-dir=${File(tmp, "profile").path}",
@@ -117,6 +113,7 @@ class RelayPageTest {
                 ?: error("no test output in the page:\n${dom.take(2000)}")
             val out = MiniJson.parse(raw.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&")) as JsonObject
             assertFalse((out.fields["settingsButton"] as JsonBool).value, "settings button must not exist")
+            assertEquals(0.0, (out.fields["inputs"] as hearspace.core.types.JsonNumber).value, "no input controls (chat removed)")
             val drawn = (out.fields["screens"] as JsonArray).items
             assertEquals(cases.size, drawn.size)
             cases.forEachIndexed { i, s ->
@@ -132,8 +129,6 @@ class RelayPageTest {
             assertEquals(1, withDetail.map { field(it, "dist") }.toSet().size, "distance text moved")
             assertEquals(1, withDetail.filterIndexed { i, _ -> runCases.filter { it.detail != null }[i].detail?.height != null }.map { field(it, "hgt") }.toSet().size, "height text moved")
             assertEquals(1, run.map { field(it, "spkAt") }.toSet().size, "speech mark moved")
-            assertEquals(listOf("청중: <b>굵게</b><img src=x><script>bad()</script>", "말 한 줄이 소리 모음에 없어 빠졌어요"), plain(out.fields["chatText"]))
-            assertEquals(0.0, (out.fields["chatElements"] as hearspace.core.types.JsonNumber).value, "chat text must not become elements")
         }
     }
 }
