@@ -94,7 +94,7 @@ tasks.register<JavaExec>("snapshot") {
 // M66 데모 중계 서버: ./gradlew :viewer:relay [-PrelayConfig=<덮어쓰기 JSON>]. 설정은 app/src/bench/assets/relay.json, 열쇠는 git 밖 data/relay/server.json
 tasks.register<JavaExec>("relay") {
     group = "hearspace"
-    description = "데모 중계 서버(M66): 업로드를 받아 소리·화면·채팅을 페이지로"
+    description = "데모 중계 서버(M66): 업로드를 받아 소리·화면을 페이지로"
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set("hearspace.viewer.RelayServerKt")
     workingDir = rootProject.projectDir

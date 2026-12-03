@@ -9,7 +9,7 @@ import kotlin.math.ceil
  * 데모 중계 말 소리 모음의 문장 목록(M67 설계 3.5절, 표 4). 앱이 낼 수 있는 말은 고정 문장과 정수 거리뿐이다.
  * 문장은 규칙 코드(StatusSpeechPolicy, UserModeActivity, core Situations)에 글자로 있다. 그 파일들은 병합하지 않은 팀원 TTS 브랜치가
  * 고치고 있어 상수로 옮기지 않고 여기에 옮겨 적는다(설계 검토 2026-11-23). 상태 말은 시험이 정책과 맞추고, 상황 말이 어긋나면
- * 서버가 없는 문장을 기록하고 채팅에 알린다(M66). 팀원 브랜치가 병합되면 새 문장을 더한다.
+ * 서버가 없는 문장을 기록한다(M66). 팀원 브랜치가 병합되면 새 문장을 더한다.
  */
 object RelayTexts {
     /** 앱 시작 문장(UserModeActivity)과 상태 말(StatusSpeechPolicy). */

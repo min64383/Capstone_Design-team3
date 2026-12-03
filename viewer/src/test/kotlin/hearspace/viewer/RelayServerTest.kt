@@ -12,7 +12,6 @@ import hearspace.core.types.Band
 import hearspace.core.types.GuidanceState
 import hearspace.core.types.JsonBool
 import hearspace.core.types.JsonObject
-import hearspace.core.types.JsonString
 import hearspace.core.types.MapHealth
 import hearspace.core.types.MiniJson
 import hearspace.core.types.SoundKind
@@ -33,7 +32,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.math.sin
 
-/** 데모 중계 서버(M66 설계 표 8의 ②③⑤⑥⑩). localhost에서 실제 HTTP로 올리고 받는다. */
+/** 데모 중계 서버(M66 설계 표 8의 ②③⑥⑩). localhost에서 실제 HTTP로 올리고 받는다. */
 class RelayServerTest {
     @TempDir lateinit var tmp: File
 
@@ -102,7 +101,6 @@ class RelayServerTest {
                 }
             }
         }
-        fun chats() = synchronized(got) { got.filter { it.first == "chat" } }
         fun screens() = synchronized(got) { got.filter { it.first == "screen" } }
         override fun close() { res.body().close(); t.join(2000) }
     }
@@ -191,33 +189,7 @@ class RelayServerTest {
     }
 
     @Test
-    fun `⑤ 채팅은 모든 페이지에 1초 안에 닿고, 늦게 온 페이지는 최근 50개를 받고, 길거나 잦은 글은 거부한다`() {
-        RelayServer(settings(), null).use { s ->
-            val pages = List(3) { Sse(s) }
-            Thread.sleep(300)
-            val sent = System.nanoTime()
-            assertEquals(204, post(s, "/chat?k=view-key", """{"client": "c1", "nick": "평가자", "text": "기둥 앞에서 멈췄다가 왼쪽으로"}"""))
-            assertTrue(waitUntil(2000) { pages.all { p -> p.chats().any { (it.second.fields["text"] as JsonString).value.startsWith("기둥") } } })
-            val worst = pages.maxOf { p -> p.chats().first { (it.second.fields["text"] as JsonString).value.startsWith("기둥") }.third - sent } / 1e6
-            println("RELAY CHAT: slowest page got the message in ${"%.1f".format(worst)} ms")
-            assertTrue(worst < 1000)
-            assertEquals(429, post(s, "/chat?k=view-key", """{"client": "c1", "nick": "평가자", "text": "또"}"""))
-            assertEquals(400, post(s, "/chat?k=view-key", """{"client": "c2", "nick": "a", "text": "${"가".repeat(201)}"}"""))
-            assertEquals(204, post(s, "/chat?k=view-key", """{"client": "c3", "nick": "a", "text": "${"가".repeat(200)}"}"""))
-            assertEquals(400, post(s, "/chat?k=view-key", """{"client": "c4", "nick": "", "text": "x"}"""))
-            for (i in 0 until 55) assertEquals(204, post(s, "/chat?k=view-key", """{"client": "m$i", "nick": "n", "text": "m$i"}"""))
-            pages.forEach { it.close() }
-            Sse(s).use { late ->
-                assertTrue(waitUntil(2000) { late.chats().size >= 50 })
-                Thread.sleep(200)
-                val texts = late.chats().map { (it.second.fields["text"] as JsonString).value }
-                assertEquals((5 until 55).map { "m$it" }, texts)
-            }
-        }
-    }
-
-    @Test
-    fun `⑥ 업로드가 끊기면 끊김 사건이 오고, ③ 소리 모음에 없는 문장은 기록하고 채팅에 알린다`() {
+    fun `⑥ 업로드가 끊기면 끊김 사건이 오고, ③ 소리 모음에 없는 문장은 기록한다`() {
         val run = File(tmp, "run")
         RelayServer(settings(), run).use { s ->
             Sse(s).use { page ->
@@ -229,7 +201,6 @@ class RelayServerTest {
                 val lostAfter = (page.screens().first { !(it.second.fields["live"] as JsonBool).value && it.third > stopped }.third - stopped) / 1e9
                 println("RELAY LOST: shown ${"%.2f".format(lostAfter)} s after the last upload (hold 0.6 s + lost 2 s)")
                 assertTrue(lostAfter > 2.0)
-                assertTrue(page.chats().any { (it.second.fields["sys"] as JsonBool).value })
             }
         }
         assertEquals("소리 모음에 없는 문장\n", File(run, "missing.txt").readText())
@@ -280,18 +251,12 @@ class RelayServerTest {
                     }
                 }
                 assertTrue(ready.await(10, TimeUnit.SECONDS))
-                val end = System.nanoTime() + (seconds * 1e9).toLong()
-                var i = 0
-                while (System.nanoTime() < end) {
-                    post(s, "/chat?k=view-key", """{"client": "load$i", "nick": "청중", "text": "부하 시험 $i"}""")
-                    i++
-                    Thread.sleep(minOf(5000L, maxOf(1L, (end - System.nanoTime()) / 1_000_000)))
-                }
+                Thread.sleep((seconds * 1000).toLong())
                 stop.set(true)
                 pages.forEach { it.join(5000) }
                 val worstDeficitS = result.maxOf { (b, ns, _) -> ns / 1e9 - b / (48_000.0 * 4) }
                 val worstGap = result.maxOf { it.third }
-                println("RELAY LOAD: ${result.size} pages × ${"%.0f".format(seconds)} s, listener skips ${s.listenerSkips.get()}, worst deficit ${"%.3f".format(worstDeficitS)} s, worst gap ${"%.1f".format(worstGap)} ms, chats $i, SSE events received ${events.get()}")
+                println("RELAY LOAD: ${result.size} pages × ${"%.0f".format(seconds)} s, listener skips ${s.listenerSkips.get()}, worst deficit ${"%.3f".format(worstDeficitS)} s, worst gap ${"%.1f".format(worstGap)} ms, SSE events received ${events.get()}")
                 assertEquals(20, result.size)
                 assertEquals(0L, s.listenerSkips.get())
                 assertTrue(worstDeficitS < 0.5, "a page fell behind real time by $worstDeficitS s")
