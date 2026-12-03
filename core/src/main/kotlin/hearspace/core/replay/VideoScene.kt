@@ -149,6 +149,40 @@ class VideoSceneResult(
 )
 
 /**
+ * 말 소리 하나를 오디오 블록마다 섞는다. 앱 TTS처럼 새 말이 앞 말을 끊는다(QUEUE_FLUSH).
+ * 영상 데모의 재현 실행기와 녹화 재생(M73 설계 3.2절)이 같이 쓴다.
+ */
+class SpeechVoice(private val config: Config) {
+    private var clip: FloatArray? = null
+    private var pos = 0
+
+    /** 지금 말의 우선순위. 말하지 않으면 0. */
+    var priority = 0
+        private set
+
+    /** 새 말을 처음부터 낸다. 소리가 없으면([c] null) 말하지 않은 것으로 둔다. */
+    fun say(c: FloatArray?, priority: Int) {
+        clip = c
+        pos = 0
+        this.priority = if (c == null) 0 else priority
+    }
+
+    /** 한 블록: 렌더러(상태 알림음 포함, 말하는 동안 장애물 소리 줄임) + 말 소리 × `audio.ttsVolume`. 앱 LivePipeline과 같다. */
+    fun render(renderer: BinauralRenderer, g: GuidanceOutput, out: FloatArray) {
+        renderer.renderWithSpeech(g, out, priority > 0)
+        val c = clip ?: return
+        var i = 0
+        while (i < out.size / 2 && pos < c.size) {
+            val v = c[pos++] * config.audio.ttsVolume
+            out[2 * i] += v
+            out[2 * i + 1] += v
+            i++
+        }
+        if (pos >= c.size) { clip = null; priority = 0 }
+    }
+}
+
+/**
  * 영상 데모 재현 실행기(M73 설계 3.2절). 깊이 → 물체 단계만 사람이 적은 상자에서 물체를 만드는 것으로 바꾸고, 그 뒤는 앱과 같은 core를 쓴다:
  * 빠른 경로(상태 기계·거리 구간·TTC STOP) → 렌더러, 상황 판단(1g 사람·차 다가옴)·신호 판단(검출 뒤 [Signals.observe]) → 말하기 규칙 → 말 소리.
  * 정답은 시각 t에 t의 것만 묻는다([truthAt]에 미래를 묻지 않음, 속도는 지난 [VideoDemoSettings.velocityWindowS]의 이동).
@@ -224,9 +258,7 @@ class VideoSceneRunner(
         var lastSignalNs = Long.MIN_VALUE
         var signalSpeech: List<SignalSpeech> = emptyList()
         var lastG: GuidanceOutput? = null
-        var speechClip: FloatArray? = null
-        var speechPos = 0
-        var speechPriority = 0
+        val voice = SpeechVoice(config)
         var lastScreen: UserScreen? = null
         var nextScreenNs = 0L
         var nextTruthNs = 0L
@@ -255,7 +287,7 @@ class VideoSceneRunner(
                 if (situations.due(tc, null)) {
                     val depth = DepthFrame(tc, ShortArray(labelK.width * labelK.height), null, labelK, worldFromCam, "synthetic", labels = labelsAt(snap))
                     val (us, _) = situations.step(SituationInput(tc + latencyNs, depth, snap, lastG?.commands.orEmpty(), Situations.headingOf(lastG), null,
-                        outputPriority = speechPriority, signals = signalSpeech))
+                        outputPriority = voice.priority, signals = signalSpeech))
                     for (u in us) {
                         val c = clip(u.text)
                         if (c == null) missing += u.text
@@ -263,26 +295,13 @@ class VideoSceneRunner(
                         said.lastOrNull()?.let { p -> if (p.endNs > u.tNs) said[said.size - 1] = p.copy(endNs = u.tNs) }
                         val dur = c?.let { it.size * 1_000_000_000L / rate } ?: 0L
                         said += DemoSpeech(u.tNs, u.tNs + dur, u.text, u.priority)
-                        speechClip = c
-                        speechPos = 0
-                        speechPriority = if (c == null) 0 else u.priority
+                        voice.say(c, u.priority)
                     }
                 }
             }
             val g = fast.compute(pose!!, snapshot, now)
             lastG = g
-            g.alert?.let { renderer.alert(it) }
-            renderer.renderWithSpeech(g, out, speechPriority > 0)
-            speechClip?.let { c ->
-                var i = 0
-                while (i < n && speechPos < c.size) {
-                    val v = c[speechPos++] * config.audio.ttsVolume
-                    out[2 * i] += v
-                    out[2 * i + 1] += v
-                    i++
-                }
-                if (speechPos >= c.size) { speechClip = null; speechPriority = 0 }
-            }
+            voice.render(renderer, g, out)
             if (now >= 0) {
                 audio += out.copyOf()
                 // 화면은 앱처럼 screenRefreshMs마다 다시 그린다(블록마다 바뀌는 방위로 시간표가 부풀지 않게)
