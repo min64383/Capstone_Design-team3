@@ -1,0 +1,10 @@
+{
+  "id": "signal2",
+  "title": "신호 횡단보도(왕복 2차선)",
+  "note": "M71 왕복 2차선 녹화(2026-11-24 15:18, M71 신호 색 보정에 쓴 세션)를 4차선 장면(signal.json)과 같은 방식으로 앱 설정 층으로 처음부터 PC 재생하고 신호 판단만 켠다(앱에서는 꺼 둠). obstacleSounds false = 장애물 음원은 빼고 신호 말만. segments는 첫 블록부터 초, video_demo.py가 자른다. speech는 이 장면의 규칙이 낼 수 있는 말(모두 한 구간 안에 끝까지 들려야 함, M73 설계 3.3절).",
+  "session": "20261124_151812_S01",
+  "config": { "signal": { "enabled": true } },
+  "obstacleSounds": false,
+  "segments": [[0.5, 22.0]],
+  "speech": ["빨간불", "초록불로 바뀜"]
+}
