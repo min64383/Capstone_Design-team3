@@ -59,13 +59,15 @@ fun main(args: Array<String>) {
 
 /**
  * 녹화 세션 장면(M73 설계 3.1·3.2절): 앱 설정 층 + 장면의 `config` 덮어쓰기로 세션 전체를 PC 재생하고, 블록마다 낸 안내 출력을
- * 재현 실행기와 같은 [SpeechVoice]로 다시 렌더해 말을 섞는다. 말은 상황 판단이 낸 시각 이후 첫 블록에 시작하고, 다음 말이 끊는다
+ * 재현 실행기와 같은 [SpeechVoice]로 다시 렌더해 말을 섞는다(`obstacleSounds: false`면 장애물 음원 없이). 말은 상황 판단이 낸 시각 이후 첫 블록에 시작하고, 다음 말이 끊는다
  * (PC 녹화 재생기와 같은 규칙). 시간표 시각은 첫 블록(WAV 0 s)부터이고, `originNs`는 그 블록의 세션 시각(frames.csv sysElapsedNs 시계)이다.
  */
 private fun sessionScene(o: JsonObject, layers: List<String>, hrtf: Hrtf, clips: Map<String, FloatArray>, out: File) {
     val id = (o.fields["id"] as JsonString).value
     val session = Sessions.resolve((o.fields["session"] as JsonString).value)
     val overrides = (o.fields["config"] as? JsonObject)?.let { MiniJson.write(it) } ?: "{}"
+    // false면 장애물 음원(바닥 펄스·머리 높이 음)만 렌더에서 뺀다. 재생·상황 판단·말 시각은 그대로(M73 결과 검토: 151452 노면 헛 장애물)
+    val obstacleSounds = (o.fields["obstacleSounds"] as? hearspace.core.types.JsonBool)?.value ?: true
     val wall = System.nanoTime()
     val r = ReplayRunner.run(session, overrides, hrtf, layers = layers)
     val rate = r.config.audio.sampleRate
@@ -87,7 +89,7 @@ private fun sessionScene(o: JsonObject, layers: List<String>, hrtf: Hrtf, clips:
             said += DemoSpeech(b.tNs, b.tNs + (c?.size ?: 0) * 1_000_000_000L / rate, u.text, u.priority)
             voice.say(c, u.priority)
         }
-        voice.render(renderer, b.g, buf)
+        voice.render(renderer, if (obstacleSounds) b.g else b.g.copy(commands = emptyList()), buf)
         System.arraycopy(buf, 0, pcm, i * 2 * n, 2 * n)
     }
     val t0 = r.blocks.first().tNs
