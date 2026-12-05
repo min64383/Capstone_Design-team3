@@ -1,4 +1,4 @@
-# M41(A1 MA1): main에 들어가는 변경마다 README §5의 규칙(main은 :core:test 통과, 에이전트 지침 동기화)과 분석 도구 자체 점검을
+# M41(A1 MA1): main에 들어가는 변경마다 docs/DEVELOPMENT.md §3의 규칙(main은 :core:test 통과, 에이전트 지침 동기화)과 분석 도구 자체 점검을
 # 사람이 기억하지 않아도 돌린다. 팀 개발 환경(Windows, PowerShell 5.1 스크립트, gradlew.bat)과 같게 Windows에서 돈다.
 name: ci
 
@@ -26,7 +26,7 @@ jobs:
           cache: pip
           cache-dependency-path: tools/analysis/requirements.txt
 
-      - name: 에이전트 지침 동기화 (README §4.7)
+      - name: 에이전트 지침 동기화 (DEVELOPMENT §2.7)
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File tools\setup\check-agent-docs.ps1
 

@@ -80,23 +80,40 @@ PC에서 만드는 파생 폴더(앱은 쓰지 않음, M19): `rgb_mp4/NNNNNN.jpg
 moveM, depthFloorY = core 규칙의 깊이 바닥, floorY = RGB·포즈 바닥(월드 y, m), offsetM = floorY − depthFloorY, ncc, sharpness, nPixels,
 accepted), 요약 floorY·offsetP50M·offsetIqrM·noiseM(받아들인 짝 5개 미만이면 null), excludeTruth(정답 상자 둘레를 뺐는지).
 
+### 파일별 내용
+
+| 파일 | 형식 | 내용 |
+|---|---|---|
+| `meta.json` | JSON (UTF-8) | `formatVersion`, `sessionId`, `sceneId`, `createdAt`(ISO-8601)<br>`device`: 제조사·모델·SoC·Android 버전<br>`arcore`: 빌드에 쓴 SDK 버전, 기기의 ARCore APK 버전<br>`depth`: AUTOMATIC/RAW_DEPTH_ONLY 지원 여부, 사용 모드, 깊이 해상도<br>`camera`: CPU 이미지와 GPU 텍스처의 내부 파라미터(fx, fy, cx, cy, 크기; **센서 방향, 회전 안 함**), 화면 회전, fps 범위<br>`gripOffsetM`, `elapsedMinusMonotonicNs`(시계 기준 판별용), `depthEveryN`, `rgbEveryN`<br>`conventions`: 각 값의 출처 API와 좌표·시간 규약 설명<br>`stats`: 프레임 수, 저장 수, 건너뜀, 쓰기 오류, 길이(초). **녹화가 정상 종료되어야 채워진다**(`null`이면 중단된 세션) |
+| `arcore.mp4` | MP4 | ARCore Recording API(`Session.startRecording`)가 쓰는 데이터셋. ARCore 공식 문서 기준으로 카메라 영상과 IMU 등 ARCore가 세션을 다시 돌리는 데 필요한 센서 데이터가 들어 있다. 재생 모드(M7)가 이 파일을 ARCore에 넣어 실시간처럼 다시 돌린다(F8에서 확인) |
+| `frames.csv` | CSV, 헤더 1행 | 아래 열 표 참고(v1은 `dtx..dqw`가 없다). **저장이 밀려도 자세 행은 모든 프레임에 대해 기록** |
+| `device.csv` | CSV | `tNs`(`elapsedRealtimeNanos`), `thermalStatus`(`PowerManager` 발열 단계 0~6), `batteryPct`, `audioOutputLatencyMs`(M7부터). M63에서 더한 열은 위 폴더 구조 참고 |
+| `depth/NNNNNN.png` | 16비트 흑백 PNG, 160×90 | `Frame.acquireDepthImage16Bits()`. 픽셀 값 = 거리 **mm (uint16)**, 0 = 무효. **새 시각의 깊이만** 저장(같은 깊이의 재투영 반복은 제외). `record.depthEveryN`개마다 1개 |
+| `raw_depth/NNNNNN.png` | 16비트 흑백 PNG | `Frame.acquireRawDepthImage16Bits()`. 보정·채움 전 측정값(약 10 Hz). v0에서 F6 비교용으로 더했고 v1도 저장한다 |
+| `depth_conf/NNNNNN.png` | 8비트 흑백 PNG | `Frame.acquireRawDepthConfidenceImage()`. 원시 깊이 픽셀별 신뢰도 0~255, 원시 깊이와 같은 프레임 |
+| `rgb/NNNNNN.jpg` | JPEG, 640×480 | `Frame.acquireCameraImage()`(YUV_420_888 → JPEG). **센서 방향 그대로**(세로로 들면 장면이 90° 돌아간 가로 영상). `record.rgbEveryN`(기본 3) 프레임마다 |
+
+`NNNNNN`은 `frameIndex`(녹화 시작 후 ARCore 프레임 순번, 6자리)라서 파일과 `frames.csv`의 행이 1:1로 이어진다.
+
 ### frames.csv 열
 
 | 열 | 내용 |
 |---|---|
-| `frameIndex` | 0부터 |
-| `tNs` | `Frame.getTimestamp()` (시간 기준은 ARCore가 정의하지 않음 → F5) |
-| `sysElapsedNs` | GL 스레드가 프레임을 받은 시각의 `SystemClock.elapsedRealtimeNanos()` (v0 추가) |
-| `tracking`, `trackingFailure` | `TRACKING/PAUSED/STOPPED`, `TrackingFailureReason` 이름 |
-| `tx..qw` | `Camera.getPose()` 원본(물리 카메라, ARCore GL 규약) |
-| `dtx..dqw` | `Camera.getDisplayOrientedPose()` 원본 (v0 추가, F2 확인용) |
-| `depthTNs`, `depthFile` | 이 프레임에서 얻은 일반 깊이의 시각(저장 여부와 무관), 저장했으면 파일 |
-| `rawDepthTNs`, `rawDepthFile`, `confFile` | 원시 깊이 시각과 파일, 신뢰도 파일 |
-| `rgbFile` | 저장했으면 파일 |
+| `frameIndex` | 0부터 증가 |
+| `tNs` | `Frame.getTimestamp()` (ns). 시간 기준은 ARCore가 정의하지 않음 → F5 |
+| `sysElapsedNs` | GL 스레드가 프레임을 받은 시각 `SystemClock.elapsedRealtimeNanos()`. `sysElapsedNs − tNs`로 처리 지연을 추정 (v0 추가) |
+| `tracking`, `trackingFailure` | `TRACKING`/`PAUSED`/`STOPPED`, 실패 사유(`NONE`, `INSUFFICIENT_LIGHT`, `EXCESSIVE_MOTION` 등) |
+| `tx, ty, tz, qx, qy, qz, qw` | `Camera.getPose()` 원본: **물리 카메라** 자세, ARCore GL 규약(카메라 +X 오른쪽, +Y 위, −Z 시선; 월드 +Y 위). 위치는 m, 회전은 쿼터니언 |
+| `dtx … dqw` | `Camera.getDisplayOrientedPose()` 원본: 화면 방향에 맞춰 카메라 Z축으로 돌린 자세(v0, F2 확인용) |
+| `depthTNs`, `depthFile` | 이 프레임에서 얻은 일반 깊이의 시각(저장하지 않았어도 기록), 저장했으면 상대 경로 |
+| `rawDepthTNs`, `rawDepthFile`, `confFile` | 원시 깊이의 시각·파일, 신뢰도 파일 |
+| `rgbFile` | 저장했으면 상대 경로 |
 
 - 일반 깊이는 **새 시각의 이미지만** 저장한다(같은 깊이의 재투영 반복 제외). `record.depthEveryN`은 새 깊이 N개마다 1개.
 - 원시 깊이는 새 시각마다 저장한다. RGB는 `record.rgbEveryN` 프레임마다.
-- 파일 작업은 슬롯 1개로 저장 스레드에 넘긴다. 슬롯이 차 있으면 그 프레임의 파일은 건너뛰고 행에 파일 이름을 쓰지 않는다. **행에 적힌 파일은 모두 존재한다**(쓰기 오류는 `stats.nWriteErrors`).
+- 파일 작업은 슬롯 1개로 저장 스레드에 넘긴다. 슬롯이 차 있으면 그 프레임의 파일은 건너뛰고 행에 파일 이름을 쓰지 않는다. **행에 적힌 파일은 쓰기 오류가 없으면 모두 있다.** 행은 파일을 쓰기 전에 만들므로 쓰기에 실패한 파일(저장 공간 부족 등)은 행에 이름이 있어도 없다: 그 수는 `stats.nWriteErrors`에 세고, 읽는 쪽은 없는 파일을 경고로 넘긴다. `frames.csv`·`device.csv` 쓰기가 실패하면 그 뒤 행은 버리고(오류 1회로 셈) 정지 때 `meta.json`은 마저 쓴다(M40).
+- 자세는 **ARCore 규약 원본**으로 저장하고, 좌표 변환은 읽는 쪽(`core`)에서 한다(MVP_SPEC §5).
+- 모든 시각은 ns 정수다. 깊이 시각(`depthTNs`)은 프레임 시각(`tNs`)보다 과거일 수 있다(원시 깊이는 중앙값 31 ms 과거, F5).
 
 ### 의미 영상 `semantic/` (M49, 선택)
 

@@ -1,6 +1,6 @@
 <!--
   Codex 등 AGENTS.md를 읽는 에이전트용 지침.
-  내용은 CLAUDE.md + .claude/rules/core.md + .claude/rules/app.md 와 같다. 한쪽을 바꾸면 다른 쪽도 같이 바꾼다 (README §4.7).
+  내용은 CLAUDE.md + .claude/rules/core.md + .claude/rules/app.md 와 같다. 한쪽을 바꾸면 다른 쪽도 같이 바꾼다 (docs/DEVELOPMENT.md §2.7).
   Codex는 Git 루트부터 작업 디렉터리까지의 AGENTS.md만 읽으므로, 모듈 규칙도 하위 폴더가 아니라 이 파일에 둔다.
 -->
 # HEARSPACE — 시각장애인 보행 보조 앱 MVP
@@ -13,7 +13,7 @@
 - `app/`: Android 앱. ARCore·오디오·UI
 - `viewer/`: 평가 GUI(Kotlin + Swing, JDK 내장만). core만 의존, 알고리즘 두지 않음. 기기·SDK 없이 testdata 정답 세션으로 개발
 - `tools/analysis/`: Python. 로그 분석 전용
-- `prototypes/<언어>/<모듈>/`: core 알고리즘 프로토타입(기본 Python). 최종 구현은 Kotlin core로 이식하고 README §4.8 규칙을 따른다
+- `prototypes/<언어>/<모듈>/`: core 알고리즘 프로토타입(기본 Python). 최종 구현은 Kotlin core로 이식하고 docs/DEVELOPMENT.md §2.8 규칙을 따른다
 - `references/`: 과제 제출 문서(PDF·docx). 구현 참고용이며 명세와 다르면 `docs/MVP_SPEC.md`를 따른다
 
 ## 명령 (PowerShell)
