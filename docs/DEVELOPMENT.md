@@ -358,7 +358,7 @@ git clone https://github.com/min64383/Capstone_Design-team3.git; cd Capstone_Des
 | core를 고쳤는데 그대로다 | GUI를 닫고 `./gradlew :viewer:run`을 다시 실행 |
 | `SDK location not found` | `:app`을 빌드하려 할 때만 난다. `:core`·`:viewer` 작업만 실행한다 |
 
-**알려진 한계:** 지금 앱의 결과와 한계는 [README](../README.md#4-한계)에 있다. M11에서 확인한 복셀 정확도 문제(S02에서 캐리어와 그 뒤 문·벽이 한 물체로 합쳐짐, 복셀이 흩어짐)는 M13부터 다뤘다([IMPROVE_SPEC §6](IMPROVE_SPEC.md#6-분할군집-비교-대상)).
+**알려진 한계:** 지금 앱의 결과와 한계는 [README](../README.md#한계)에 있다. M11에서 확인한 복셀 정확도 문제(S02에서 캐리어와 그 뒤 문·벽이 한 물체로 합쳐짐, 복셀이 흩어짐)는 M13부터 다뤘다([IMPROVE_SPEC §6](IMPROVE_SPEC.md#6-분할군집-비교-대상)).
 
 ---
 
