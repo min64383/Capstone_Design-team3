@@ -177,7 +177,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1   # 확인
 .\gradlew.bat :viewer:run                                                     # 창의 [세션 열기] 목록에서 고르기
 ```
 
-- `setup-viewer.ps1`의 옵션은 `-CheckOnly`(확인만), `-WithPython`(분석용 `.venv`도), `-SkipTest`(마지막 검증 생략)다. 처음 검증은 내려받기로 몇 분 걸리고, `JAVA_HOME`을 새로 정했다면 새 창에서 실행한다.
+- `setup-viewer.ps1`의 옵션은 `-CheckOnly`(확인만), `-WithPython`(분석용 `.venv`도), `-SkipTest`(마지막 검증 생략)다. 처음 검증은 내려받기로 몇 분 걸린다. 스크립트가 JDK를 설치했거나 `JAVA_HOME`을 새로 정했다면 새 창에서 실행한다(스크립트는 따로 뜬 프로세스라 이 창의 환경 변수를 바꾸지 못한다).
 - `-Psession`은 ID, ID 일부, 저장소 기준 상대경로를 받고 `testdata/sessions` → `data/sessions` 순으로 찾는다(같은 ID면 git 쪽). 처음 볼 세션은 README [직접 해 보기](../README.md#직접-해-보기)에 있다.
 - 창이 뜨면 바로 재실행하고, 아래 상태 줄에 걸린 시간·세션·장면·정답 수·설정 해시가 나온다.
 

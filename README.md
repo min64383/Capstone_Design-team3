@@ -139,7 +139,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1
 .\gradlew.bat :viewer:run -Psession=20261003_130815_S01
 ```
 
-차례로 받기(녹화 때문에 약 0.9 GB, `--depth 1`은 커밋 기록을 빼서 빠름), 준비 확인과 viewer 시험(처음엔 내려받기로 몇 분), 합성 장면 시험, 평가 GUI로 녹화 재생이다.
+차례로 받기(녹화 때문에 약 0.9 GB, `--depth 1`은 커밋 기록을 빼서 빠름), 준비 확인과 viewer 시험(처음엔 내려받기로 몇 분), 합성 장면 시험, 평가 GUI로 녹화 재생이다. 준비 스크립트가 JDK를 설치했거나 `JAVA_HOME`을 새로 정했다면, 다음 명령은 새 PowerShell 창에서 잇는다.
 
 <img src="docs/images/viewer.png" alt="평가 GUI" width="640">
 
