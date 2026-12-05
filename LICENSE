@@ -1,0 +1,16 @@
+Copyright (c) 2026 캡스톤디자인 3조 (이지호, 박상우, 박민서). All rights reserved.
+
+이 저장소의 코드, 문서, 녹화 데이터(testdata/)와 그 밖의 파일은 저작권자 전원의
+서면 허락 없이 복제, 수정, 배포, 공개하거나 다른 목적으로 쓸 수 없다.
+
+다만 이 과목의 담당 교수와 조교는 과제 평가를 위해서만 이 저장소를 내려받고,
+읽고, 빌드하고, 실행할 수 있다.
+
+제3자 구성 요소는 이 문서가 아니라 각자의 라이선스를 따른다.
+
+- SADIE II HRTF 데이터(University of York): app/src/main/assets/hrtf/ 의
+  sadie2_d1_48k.hrir. Apache License 2.0. 라이선스 사본과 변경 고지는 같은 폴더의
+  LICENSE-Apache-2.0.txt, NOTICE.txt.
+- Gradle 래퍼(gradlew, gradlew.bat, gradle/wrapper/): Apache License 2.0.
+- 빌드할 때 내려받는 라이브러리(ARCore SDK, LiteRT, Kotlin 등)와 분석 도구의
+  Python 패키지: 각 라이선스. 목록은 docs/LICENSES.md.
