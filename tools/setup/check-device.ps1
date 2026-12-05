@@ -93,7 +93,7 @@ if ($devices.Count -eq 0) {
     $samsung = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'SAMSUNG|Android|ADB' })
     $hints = @(
         '데이터 전송이 되는 USB 케이블인지 확인 (충전 전용 케이블은 안 됨)',
-        '폰: 설정 > 개발자 옵션 > USB 디버깅 이 켜져 있는지 확인 (README §3.2)',
+        '폰: 설정 > 개발자 옵션 > USB 디버깅 이 켜져 있는지 확인 (docs/DEVELOPMENT.md §1.2)',
         '케이블을 뽑았다 다시 꽂고, 폰 알림의 USB 모드를 "파일 전송"으로 바꿔 보기'
     )
     if ($samsung.Count -eq 0) {

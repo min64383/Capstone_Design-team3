@@ -1,4 +1,4 @@
-"""M53 골든 벡터(README §4.8): 합성 의미 영상(256×144)과 세로 폰 자세에서 foot.py의 발 접점을 계산해 core 시험 입력·기대 출력으로 쓴다.
+"""M53 골든 벡터(docs/DEVELOPMENT.md §2.8): 합성 의미 영상(256×144)과 세로 폰 자세에서 foot.py의 발 접점을 계산해 core 시험 입력·기대 출력으로 쓴다.
 실제 녹화는 넣지 않는다. 출력: core/src/test/resources/golden/tracking/foot_contact.json, foot_contact_labels.png."""
 import json, math, sys
 from pathlib import Path

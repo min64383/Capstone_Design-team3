@@ -3,10 +3,10 @@
 기기가 없는 팀원도 **같은 입력**으로 `core`를 돌릴 수 있도록 대표 녹화 세션 몇 개를 git에 둔다(MVP_SPEC §14-6, v0.2.2).
 형식은 [`docs/FORMAT.md`](../docs/FORMAT.md) 그대로라서 `SessionReader(File("testdata/sessions/<세션ID>"))`로 바로 읽는다.
 
-- **빠진 것:** `arcore.mp4`(기기 재생 모드 전용, 세션 용량의 2/3), 분석 결과(`spike_check.txt`). 재생 모드용 전체 세션은 팀 공유 드라이브(README §7.2)
+- **빠진 것:** `arcore.mp4`(기기 재생 모드 전용, 세션 용량의 2/3), 분석 결과(`spike_check.txt`). 재생 모드용 전체 세션(`arcore.mp4` 포함)은 git에 없다([개발 안내 §4.2](../docs/DEVELOPMENT.md#42-저장소-밖-git-제외))
 - **들어 있는 것:** `meta.json`, `frames.csv`, `device.csv`, `depth/`, `raw_depth/`, `depth_conf/`, `rgb/`(장면 확인·정답 주석용), 있으면 `annotations/`
-- 자동 테스트의 합격 기준은 계속 합성 장면이다. 여기 세션은 실제 데이터 확인·분석·파라미터 조정용이고, 골든 벡터에도 넣지 않는다(README §4.8)
-- 레포는 private이지만 `rgb/`에는 촬영 장소가 보인다. 외부에 공개할 때는 이 폴더를 빼야 한다
+- 자동 테스트의 합격 기준은 계속 합성 장면이다. 여기 세션은 실제 데이터 확인·분석·파라미터 조정용이고, 골든 벡터에도 넣지 않는다([개발 안내 §2.8](../docs/DEVELOPMENT.md#28-다른-언어로-개발할-때-kotlin-core로-이식-전제))
+- `rgb/`에는 촬영 장소(캠퍼스 복도·계단·주변 길)와 먼 행인이 보인다. 저장소는 공개로 둔다(2026-12-05 결정, `docs/DECISIONS.md` M78)
 
 ## 세션
 

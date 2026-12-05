@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
     평가 GUI(viewer) 실행 준비(Windows 11): Git·JDK 확인·설치, JAVA_HOME 설정, 정답 세션 확인, viewer 테스트로 검증.
-    Android 기기·Android Studio·Android SDK는 필요 없다(README §3.7).
+    Android 기기·Android Studio·Android SDK는 필요 없다(docs/DEVELOPMENT.md §1.7).
 
 .DESCRIPTION
     여러 번 실행해도 안전하다(이미 있는 것은 건너뜀). 저장소 루트에서 실행한다.
