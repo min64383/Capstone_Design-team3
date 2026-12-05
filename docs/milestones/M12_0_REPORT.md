@@ -1,6 +1,6 @@
 # M12.0 보고서: 오차 분해
 
-기준: `docs/IMPROVE_SPEC.md` §11.1(v0.3.4), 녹화 기록은 `docs/M12_0_RECORDING.md`. 작성 2026-10-07.
+기준: `docs/IMPROVE_SPEC.md` §11.1(v0.3.4), 녹화 기록은 `docs/milestones/M12_0_RECORDING.md`. 작성 2026-10-07.
 **5절의 M13 순서는 제안이며 사용자 결정 대기다.**
 
 ## 1. 요약: 오차원별 크기

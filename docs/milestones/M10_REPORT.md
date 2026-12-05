@@ -1,6 +1,6 @@
 # M10 보고서: 대표점·복셀·군집·바닥 허용치 비교, 10분 지속 동작
 
-기준: `docs/MVP_SPEC.md` §13 M10(v0.2.12), §10.2 지표. 녹화 기록은 `docs/M10_RECORDING.md`.
+기준: `docs/MVP_SPEC.md` §13 M10(v0.2.12), §10.2 지표. 녹화 기록은 `docs/milestones/M10_RECORDING.md`.
 작성 2026-10-03. **아래 조정안은 제안이며 `default.json`은 바꾸지 않았다**(사용자 결정 대기).
 
 ## 1. 요약

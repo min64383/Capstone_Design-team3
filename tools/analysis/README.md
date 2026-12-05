@@ -21,6 +21,25 @@
 | `diagnose.py` | C1, M41 | 사용자 수준 실패 진단: 변형(정답 대입 깊이 × 진행 방향 등)마다 걸은 10 m당 오경보 시작(옆 벽·바닥 높이·그 밖, `metrics.distance_guidance`의 `falseAlarmOnsetsBy`), 깜빡임(분당), 거리 오차, STOP 누락과 세션마다 STOP 구간에 들어갔는지(STOP 시험 범위) → `<접두어>_sessions.csv`·`<접두어>_variants.csv` |
 | `test_analysis.py` | M8, M12.0 | 합성 오프라인 재생·합성 세션으로 분석 도구 자체 점검(CI가 `:core:test` 뒤에 돌린다, M41) |
 | `extract_hrir.py` | M6 | SOFA HRTF → 앱용 수평면 HRIR 바이너리(`assets/hrtf/`) |
+| `depth_error.py` | M13.5 | 깊이 오차 모델: 평평한 복도 바닥의 높이 오차를 거리별로 잰다. `--tof`는 O06 ToF 확인 |
+| `sonification-excel.ps1` | M13.5 | 재생 폴더의 `sonification.csv` → `sonification.xlsx`(Excel 필요, docs/guides/SONIFICATION_EXPORT.md) |
+| `shape_judge.py` | M23 | 군집 모양 판정표: 변형별 실행 로그 → 세션 × 변형 군집 모양(`clusterEval`)과 완료 기준 요약(Markdown) |
+| `floor_rgb.py` | M26 | RGB·자세로 잰 바닥: 깊이와 독립된 바닥 높이를 평면 스윕으로 재서 깊이 바닥과의 어긋남을 본다 |
+| `scene_eval.py` | M30 | 장면 지표 집계: core `SceneEval`이 재생마다 쓴 `scene_eval.json`을 묶음별로 모은다 |
+| `floor_ref.py` | M32 | 정답 정렬용 바닥 기준: 파이프라인의 바닥 추정과 독립된 바닥 높이로 `align.json`을 쓴다 |
+| `pixel_error.py` | M33 | 화소 깊이 오차: 측정 − 정답 깊이를 카메라 깊이·입사각·정답 경계까지 거리로 나눠 편향(중앙값)과 σ(1.4826 × MAD) |
+| `unmodeled.py` | M33 | 정답 밖 물체 후보: 두 변형 모두에서 1 s 넘게 남는 헛 칸 덩어리 → 후보 시각(RGB로 확인해 정답에 `unmodeled` 상자로 넣는다) |
+| `learned_depth.py` | M37 | 학습형 깊이: 카메라 영상 → 상대 역깊이 → 원시 깊이 점에 척도 맞춤. `.venv-learned`(`requirements-learned.txt`) 필요 |
+| `extract_sml_state.py` | M37 | VI-Depth SML 체크포인트에서 가중치만 `weights_only`로 꺼내 state_dict로 저장 |
+| `motion_stats.py` | M48 | 움직이는 장애물의 값 재기(가속 p95, 측정 흔들림 σ)와 늦음 분해 |
+| `m51/eval_circ.py`, `m51/judge_h.py` | M51 | 순환 확인과 H 판정(`m51/run.sh`가 돌린 재생 결과로, 변형 설정은 `m51/ov_*.json`) |
+| `label_band.py` | M54 | 평활 깊이·원시 깊이·라벨 영상을 core와 같은 짝짓기로 맞춰 잰다(재생 없음) |
+| `occupancy.py` | M55 | 칸 관측 기록(`cell_obs.bin.gz`, core `CellTrace`)으로 점유 규칙을 재생 없이 다시 돌린다 |
+| `relay_impact.py` | M67 | 데모 중계 업로더가 S10 안내에 주는 영향 |
+| `relay_hold.py` | M68 | 데모 중계 묵힘(`holdMs`) 정하기 |
+| `m69_judge.py`, `m69_repeat.py` | M69 | 점자블록 말 판정(정답 `m69_truth.json` vs 재생 `speech.csv`)과 같은 녹화 반복 실행의 말 일치 |
+| `m71_signals.py` | M71 | 신호등 말 판정(재생 `speech.csv` vs 세션 정답 `annotations/signals.json`) |
+| `heat_bands.py` | M74 | S10 실행 기록을 배터리 온도 구간으로 묶어 설정 A/B 비교 |
 
 환경 (PowerShell, 저장소 루트, Python 3.11):
 
