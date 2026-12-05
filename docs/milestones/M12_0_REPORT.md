@@ -94,12 +94,12 @@
 
 ```powershell
 ./gradlew :core:test                      # 합성 세션(build/test-output/m12)과 재생 로그
-foreach ($s in "151701","151747","151835","152354","152418","152720","152743","152808","152833","152859") {
+foreach ($s in "151701","151747","151835","152354","152418","152720","152743","152808","152833","152859") {   # 원본 세션 필요, 저장소 밖
   ./gradlew :core:replay "-Psession=data/sessions/20261007_${s}_S01"
 }
 cd tools/analysis
 ..\..\.venv\Scripts\python.exe test_analysis.py
-..\..\.venv\Scripts\python.exe error_decomp.py --runs ../../core/build/replay (Get-ChildItem ../../data/sessions/20261007_15*_S01 | Where-Object Name -ne 20261007_151653_S01)
+..\..\.venv\Scripts\python.exe error_decomp.py --runs ../../core/build/replay (Get-ChildItem ../../data/sessions/20261007_15*_S01 | Where-Object Name -ne 20261007_151653_S01)   # 원본 세션 필요, 저장소 밖
 ```
 
 ## 7. M12.1 후속 대책 측정 (2026-10-07)

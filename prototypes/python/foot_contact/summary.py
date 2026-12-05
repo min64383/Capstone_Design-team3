@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path('C:/Users/chawu/dev/coursework/capstone')
+ROOT = Path(__file__).resolve().parents[3]  # 저장소 루트
 D = ROOT / 'data/sweeps/m53/design'
 RUN = ROOT / 'data/sweeps/m59/t/a4'
 T7 = ['150159', '150300', '150338', '150439', '150457', '150957', '151045']

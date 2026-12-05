@@ -5,7 +5,7 @@
 -->
 # HEARSPACE — 시각장애인 보행 보조 앱 MVP
 
-구현 기준은 M11부터 `docs/IMPROVE_SPEC.md`(v0.4)이고, 거기 없는 것은 `docs/MVP_SPEC.md`(v0.2.12, M0~M10 기록으로 동결)를 따른다. 작업 전 해당 마일스톤(IMPROVE_SPEC §13)과 관련 절을 읽는다.
+구현 기준은 M11부터 `docs/IMPROVE_SPEC.md`(v0.4)이고, 거기 없는 것은 `docs/MVP_SPEC.md`(v0.2.13, M0~M10 기록으로 동결)를 따른다. 작업 전 해당 마일스톤(IMPROVE_SPEC §13)과 관련 절을 읽는다.
 명세와 코드가 충돌하면 명세를 따르고, 명세가 틀렸다고 판단되면 멈추고 사용자에게 제안한다.
 
 ## 구조
@@ -20,6 +20,7 @@
 - core 테스트: `./gradlew :core:test`
 - 앱 설치: `./gradlew :app:installDebug` (처리 시간 측정·데모는 디버깅을 끈 `./gradlew :app:installBench`, M61)
 - 평가 GUI: `./gradlew :viewer:run -Psession=<세션ID 또는 그 일부>` (testdata/sessions → data/sessions 순으로 찾음)
+- 데모 중계·S10 데모 설정 줄(`:viewer:relay`·`:viewer:relayReplay`, `tools/relay/*.ps1`)은 2026-12-04 최종 데모 때의 기록이다. 중계 서버는 데모 뒤 운영을 끝냈고, 다시 켜려면 열쇠(`data/relay/server.json`)를 새로 만든다(보기 열쇠가 references/39 발표자료 QR에 들어 있음)
 - 데모 중계 서버: `./gradlew :viewer:relay` (설정 `app/src/bench/assets/relay.json`, 열쇠는 git 밖 `data/relay/server.json`), PC 녹화 재생기: `./gradlew :viewer:relayReplay -Psession=<세션>` (M66)
 - 사운드팩(앱이 낼 수 있는 소리를 앱 설정으로 WAV + index.html): `./gradlew :viewer:soundPack` (결과 git 밖 `data/soundpack/<시각>`, M70)
 - 영상 데모(M73): 장면 `tools/demo/scenes/`(차 = 공개 영상 재현, 신호 = 녹화 세션) → `./gradlew :viewer:videoDemo [-Pscene=<id>]`(WAV·시간표, 신호는 세션 PC 재생 약 70 s) → `python tools/demo/video_demo.py [--scene <id>] [--check]`(구간마다 MP4, 장면의 말이 끝까지 들리는지·미래 장 검사, 결과 git 밖 `data/videodemo/out`)
@@ -41,6 +42,7 @@
 - 새 의존성·모델·데이터셋·HRTF 파일은 사용자 승인 후 추가, `docs/LICENSES.md`에 기록
 - 결정 사항은 `docs/DECISIONS.md`에 한 줄씩 기록
 - 확인하지 못한 API 사양은 `// VERIFY:` 주석으로 표시하고 보고
+- 개발은 M74(2026-12-04 최종 데모)로 끝났다. 남은 일은 문서·저장소 정리다
 
 ## core 모듈 규칙 (`core/**`를 다룰 때)
 - Android·ARCore import 금지. 외부 라이브러리 추가 금지(승인 시 예외)

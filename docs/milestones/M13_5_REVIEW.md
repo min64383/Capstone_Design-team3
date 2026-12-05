@@ -1,6 +1,6 @@
 # M13.5 기하 분석기 검토 수정 및 부분 재생 결과
 
-기준 main: `f7a0555ef5b9a702b9edcef64faae1b8147ff038`. 작업 브랜치: `fix/m13-5-geometry-review`.
+기준 main: `f7a0555ef5b9a702b9edcef64faae1b8147ff038`. 작업 브랜치: `fix/m13-5-geometry-review`(2026-10-28 작성, 2026-11-03 PR #86으로 main에 병합됨).
 기존 작업 브랜치의 `674ddd6`는 기준 main의 조상이며 기존 코드 변경은 없었다. 최신 main에서 수정했다.
 
 ## 구현 범위
@@ -62,14 +62,7 @@ OVERHANG·NARROW_PASSAGE는 줄었지만 primary 지면 위험 비율은 증가�
 
 ## 실행한 검사
 
-- Kotlin **2.4.20** CLI, JVM target 17로 core + viewer 소스 및 전체 테스트 소스 컴파일 성공(저장소에 고정된 버전 사용, 프로젝트 의존성 추가 없음).
-- JUnit Platform Console **6.1.3**으로 전체 core/viewer 테스트 실행: **365개 중 364 통과, 1 실패**. 클래스 경로에 viewer/src/main/resources를 포함하고 Gradle의 hearspace.* 테스트 속성을 동일하게 전달했다. 새 기하 분석·설정·재생·Viewer 테스트는 모두 통과.
-- 실패는 기존 `ViewerTest.sessions resolve by id, partial id or repo-relative path and display relative paths`: Linux에서 Windows 역슬래시 경로를 처리하지 못함. **기준 main의 소스에서도 같은 실패를 재현**했다. 이번 범위에서 Sessions 코드는 변경하지 않음.
-- `python tools/analysis/test_analysis.py`: **analysis self-check ok**.
-- SINGLE/ELEVATION 합성 재생: slow_path, guidance, obstacles, cluster_debug 로그 바이트 일치. 새 로그의 느린 경로 시각 전부 일치 및 SINGLE로 같은 출력 폴더를 다시 재생할 때 오래된 geometry 로그 제거 확인.
-- Viewer ELEVATION 재생 기록·과거 시각 조회·화면 렌더링 테스트 통과, 생성 화면에서 primary와 findings 표시 확인.
-- `git diff --check` 통과.
-- 표준 `./gradlew :core:test :viewer:test`는 이 환경의 배포/플러그인 네트워크 문제로 완료하지 못함. Gradle 배포본을 체크섬 검증 후 실행해도 Android plugin 9.4.0 해석에서 중단됐다. 직접 컴파일·테스트 결과를 Gradle 성공으로 보고하지 않는다. **Android 앱 빌드·실기기 로그/성능은 미검증**. Windows CI에서 표준 명령을 다시 확인해야 한다.
+작성 당시(2026-10-28) Gradle을 쓸 수 없는 환경이라 core·viewer 테스트를 Kotlin CLI와 JUnit Console로 직접 돌렸다(365개 중 364 통과, 실패 1은 기준 main에서도 같은 `ViewerTest`의 Linux 경로 문제). `test_analysis.py`도 통과했다. 지금은 `:core:test :viewer:test`와 `test_analysis.py`가 CI(`.github/workflows/ci.yml`, Windows)에서 돈다. 앱 빌드·실기기는 이 검토에서 확인하지 않았다.
 
 ## 사용자 확인 후 추가 검증: 기존 야외 정답 촬영본 48세션
 
@@ -86,4 +79,4 @@ OVERHANG·NARROW_PASSAGE는 줄었지만 primary 지면 위험 비율은 증가�
 | O04 내려가는 계단 | 3 | 964 | STEP_DOWN 또는 STAIRS_DOWN | 88 | 1 |
 | O05 올라가는 계단 | 4 | 1,304 | STEP_UP 또는 STAIRS_UP | 1,283 | 97 |
 
-수정 후 위 부분집합의 primary는 O02 650/650 UNKNOWN, O03 666/666 UNKNOWN, O04 963/964 UNKNOWN, O05 1,207/1,304 UNKNOWN이다. 즉 가짜 위험을 줄이는 과정에서 실제 장면의 후보도 대폭 억제했다. 합성 테스트 통과를 실제 기하 분류 성능 개선으로 해석할 수 없으며 **실제 장면 검증은 실패/미해결** 상태다. 범위 제한, 프로파일 관측 지지, 현재 바닥 추정 및 촬영 좌표 기준이 후보를 어디서 제거했는지 다음 원인 분석이 필요하다. 원인은 아직 분리하지 않았고 이 데이터에 맞춰 임계값을 재조정하지 않았다. 기본 SINGLE·사용자 안내 미연결·draft PR을 유지한다.
+수정 후 위 부분집합의 primary는 O02 650/650 UNKNOWN, O03 666/666 UNKNOWN, O04 963/964 UNKNOWN, O05 1,207/1,304 UNKNOWN이다. 즉 가짜 위험을 줄이는 과정에서 실제 장면의 후보도 대폭 억제했다. 합성 테스트 통과를 실제 기하 분류 성능 개선으로 해석할 수 없으며 **실제 장면 검증은 실패/미해결** 상태다. 범위 제한, 프로파일 관측 지지, 현재 바닥 추정 및 촬영 좌표 기준이 후보를 어디서 제거했는지 다음 원인 분석이 필요하다. 원인은 아직 분리하지 않았고 이 데이터에 맞춰 임계값을 재조정하지 않았다. 기본 SINGLE·사용자 안내 미연결인 채로 2026-11-03에 병합했다.

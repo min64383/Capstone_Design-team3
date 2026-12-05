@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\measurement\run-rotation-real.p
 
 높이 겹침 보정(한 복셀 수평 반경, 5cm)을 켠 `overlap`·`overlap_system_age` 두 변형은 실제 네 세션에서 안내가 바이트 단위로 같아 main에 넣지 않았다. 그 코드와 일곱 변형 실행기는 커밋 `34f26286`에 있고, [결과 CSV](rotation_real_20261119.csv)의 28행은 그 커밋으로 돌린 것이다(main 실행기는 다섯 변형 20행, `nearVsOverlapGuidanceEqual` 열 없음).
 
-`near_system_age` 변형은 근거리 STOP의 `maxAgeMs`만 기존 시스템의 `policy.maxInfoAgeMs`로 맞춘 진단이다(현재 500 ms, 기본 근거리 프로파일은 150 ms). 그 외 근거리 문턱은 동일하다.
+`near_system_age` 변형은 근거리 STOP의 `maxAgeMs`만 기존 시스템의 `policy.maxInfoAgeMs`로 맞춘 진단이다(11-19 당시 500 ms, 지금 `default.json`은 900 ms라 다시 돌리면 값이 다름. 기본 근거리 프로파일은 150 ms). 그 외 근거리 문턱은 동일하다.
 
 실행기는 `tools/measurement/rotation-ab`의 설정과 `sessions.csv`를 읽는다. 회전 구간은 `testdata/README.md`에 기재된 카메라 방향 변화 10~90% 구간(0.1초 단위 근사)이다. `firstStopFromTurnStartMs`는 이 구간 시작 이후 첫 STOP의 시각 차다. 물체가 통로에 들어온 시점부터의 지연은 아니다. `stopFromTurnStartS`와 `earlyStopFromTurnStartS`는 회전 시작부터 녹화 끝까지 STOP이 나온 블록의 합집합 시간이며, 음원 수로 중복 합산하지 않는다.
 

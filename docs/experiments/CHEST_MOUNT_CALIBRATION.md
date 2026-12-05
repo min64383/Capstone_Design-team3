@@ -1,12 +1,12 @@
 # 가슴 하네스 방향·위치 보정 (실험 옵션)
 
-2026-11-07. 기준 main `70ab2b9aa3b3ff40c07b32c5b94226bddf736169`. `fix/chest-mount-calibration`.
+2026-11-07. 기준 main `70ab2b9aa3b3ff40c07b32c5b94226bddf736169`. `fix/chest-mount-calibration`(2026-11-10 PR #98로 main에 병합됨).
 
 ## 지금 가능한 것과 대기 중인 것
 
 방향 보정과 실측 위치를 한 설정으로 선택하는 실제 core 옵션이다. `FastPath.headingOverride`로 정답 방향을 주는 실험을 앱 기능으로 간주하지 않는다. 이번 옵션은 `Heading` 안에서 현재 카메라 자세를 사용하고, 앱의 기존 `LivePipeline`이 이 클래스를 그대로 사용한다. 새 Android/ARCore API·모델·의존성은 추가하지 않았다.
 
-기본 `heading.chestMount=null`은 OFF이며 기존 손파지/M42 동작을 유지한다. 새 키가 없는 옛 녹화 설정도 OFF로 읽는다. 이 문서와 테스트의 숫자는 합성 장면 값이다. **사용자의 실제 하네스 치수를 아직 받지 못했으므로 실측 완료·기기용 보정 적용 완료를 뜻하지 않는다.**
+기본 `heading.chestMount=null`은 OFF이며 기존 손파지/M42 동작을 유지한다. 새 키가 없는 옛 녹화 설정도 OFF로 읽는다. 이 문서와 테스트의 숫자는 합성 장면 값이다. **사용자의 실제 하네스 치수를 아직 받지 못했으므로 실측 완료·기기용 보정 적용 완료를 뜻하지 않는다.** (이후 2026-11-22 M51에서 앱 자산 `app/src/main/assets/config/harness.override.json`이 하네스 실측 머리 오프셋(M61, 2026-11-17)으로 `heading.chestMount`를 켰다. PC 재생 기준선 `default.json`은 그대로 OFF다.)
 
 ## 원리와 한계
 
@@ -35,7 +35,7 @@
 
 ## 실측 설정 생성 (Windows PowerShell)
 
-이 브랜치 코드를 받은 프로젝트 폴더에서 실행한다. 이미 생성한 파일을 덮어쓰지 않는다. 재측정 때는 `-Pout=...`에 새 이름을 준다.
+main 코드를 받은 프로젝트 폴더에서 실행한다. 이미 생성한 파일을 덮어쓰지 않는다. 재측정 때는 `-Pout=...`에 새 이름을 준다.
 
 ```powershell
 $mountRightCm = Read-Host "렌즈에서 머리 중심까지 오른쪽 거리 cm (왼쪽은 음수)"
@@ -65,7 +65,7 @@ adb pull /sdcard/Android/data/hearspace.app/files/config.override.json data/cali
 
 ## 앱에서 적용하는 순서
 
-1. Android 개발 환경·SDK·USB 디버깅을 준비한 뒤 **이 브랜치의 앱**을 설치한다: `./gradlew :app:installDebug` (PowerShell은 `.\gradlew.bat :app:installDebug`). 옛 앱은 새 설정 키를 읽을 수 없다.
+1. Android 개발 환경·SDK·USB 디버깅을 준비한 뒤 **main의 앱**을 설치한다: `./gradlew :app:installDebug` (PowerShell은 `.\gradlew.bat :app:installDebug`). 옛 앱은 새 설정 키를 읽을 수 없다.
 2. 설치된 앱을 한 번 열어 앱 외부 파일 폴더를 만든다. 기존 기기 override가 있으면 먼저 위처럼 백업·병합한다.
 3. 앱을 완전히 종료하고 실측 설정을 복사한다.
 
@@ -86,15 +86,14 @@ adb push data/calibration/chest-mount.override.json /sdcard/Android/data/hearspa
 .\gradlew.bat :core:chestGuidanceExperiment
 ```
 
-이 실험은 이전 [PR #97](https://github.com/min64383/Capstone_Design-team3/pull/97)의 82개 대조 조건에 **production 모드 30조건**을 추가해 총 112조건·336구간을 비교한다. production 모드는 테스트용 방향 대입을 사용하지 않으며, 기존 손파지 오프셋을 일부러 0.39m로 남겨 새 공통 실측 오프셋이 실제로 쓰이는지 확인한다. 잡음·실패 반례·STOP 분모·가상 10ms 스케줄의 한계는 PR #97과 같다. 실제 오디오 블록·스피커·ARCore 기기는 실행하지 않는다.
+이 실험은 이전 PR #97의 82개 대조 조건에 **production 모드 30조건**을 추가해 총 112조건·336구간을 비교한다. production 모드는 테스트용 방향 대입을 사용하지 않으며, 기존 손파지 오프셋을 일부러 0.39m로 남겨 새 공통 실측 오프셋이 실제로 쓰이는지 확인한다. 잡음·실패 반례·STOP 분모·가상 10ms 스케줄의 한계는 PR #97과 같다. 실제 오디오 블록·스피커·ARCore 기기는 실행하지 않는다.
 
 ## 이번 검증 결과
 
-- Kotlin 2.4.20 CLI로 core production·기존 테스트·신규 테스트 전체를 컴파일. 기존 Gradle 테스트와 같은 JUnit 6.1.3·설정·HRIR·출력 경로를 지정해 **core 395/395 통과**. 신규 측정/방향/UNKNOWN 테스트는 9개이며, 이 수에 포함된다.
-- Viewer main/test 컴파일 성공. 최초 실행 17개 중 15개 통과, 리소스가 빠져 실패한 ObjectCueReplayTest는 main resources를 classpath에 추가해 재실행하여 통과. 남은 Windows 구분자 세션 경로 테스트 1개는 Linux에서 실패하며 main의 수정하지 않은 Sessions.kt를 별도 컴파일해 같은 실패를 재현했다. 이번 변경으로 그 파일을 수정하지 않았다.
+- 작성 당시 Gradle을 받을 수 없는 환경이라 Kotlin CLI와 JUnit으로 core(395/395 통과)·viewer 테스트를 직접 돌렸다(viewer 실패 1은 main에서도 같은 Linux 경로 문제). 지금은 `ChestMountCalibrationTest`를 포함한 `:core:test :viewer:test`가 CI(`.github/workflows/ci.yml`)에서 돈다.
 - 생성 도구를 합성 입력으로 직접 실행해 cm→m/부호 변환 및 기존 출력 파일 덮어쓰기 거부 확인. 기존 기기 override 보존·필수 치수 누락·비유한 값·부분 설정·M42 충돌도 테스트했다. 사용자 실제 치수로 생성한 파일은 아직 없다.
 - 112조건·336구간 실행 완료. 기존 82조건의 모든 CSV 값이 PR #97 결과와 일치. production 30조건·90구간은 각 조건의 적절한 보정 비교군(CALIBRATED 또는 CALIBRATED_MEASURED)과 STOP·첫 경고·방위 기준 오차·머리 위치 지표가 모두 일치했다.
 - 전방 대상이 있는 production 28조건의 마지막 구간 STOP 표본 비율은 모두 100%. 옆 대조 2조건은 정답 사건 분모가 없어 빈 값이다. 회전 도중 최초 감지 지연이나 실제 탐지 정확도 100%라는 뜻이 아니다. 기본 회전 조건 첫 STOP 표본 지연은 약 167~200ms로 남았다.
 - 실제 앞 거리 0.10m·기존 0.39m 설정을 남긴 방향 보정 비교군의 마지막 STOP 0% 반례는, production의 공통 측정 오프셋으로 90·180도 모두 100%로 회복했다. 이 치수는 합성 조건이며 하네스 실측값이 아니다.
-- 결과: [chest_mount_production_cases.csv](chest_mount_production_cases.csv), SHA-256 `7cc628463cf816c265148d5d2e9732664c43d11da4853a9e4426dec3f24a1885`. 프레임 로그는 실행 출력 `trace.csv`. 독립 JVM의 전체 112조건 반복은 이번 단계에서 추가하지 않았으며 이전 82조건 반복 검증과 위 대조 비교를 사용했다.
-- `git diff --check` 통과. Gradle 작업·Android 앱 assemble은 Gradle 9.8 배포판 다운로드에서 `Network is unreachable`로 막혀 완료하지 못했다. 실기 설치·청취·회전 촬영·실측 적용은 미완료다.
+- 결과: [chest_mount_production_cases.csv](chest_mount_production_cases.csv). 프레임 로그는 실행 출력 `trace.csv`. 독립 JVM의 전체 112조건 반복은 이번 단계에서 추가하지 않았으며 이전 82조건 반복 검증과 위 대조 비교를 사용했다.
+- Android 앱 빌드·실기 설치·청취·회전 촬영은 이 문서 작성 때 하지 않았다.

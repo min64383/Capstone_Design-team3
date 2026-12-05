@@ -1,6 +1,6 @@
 # 실내 대표점 안정화 1차 — 동률 선택 재현
 
-2026-10-30. 기준 main `42e7cd8ebb1b4c1aa9bb69ea7682fd7a79c7ca3c`, 작업 브랜치 `fix/indoor-representative-stability`. 기하 분석기 PR #86과 독립된 M21 보완 실험이다.
+2026-10-30. 기준 main `42e7cd8ebb1b4c1aa9bb69ea7682fd7a79c7ca3c`, 작업 브랜치 `fix/indoor-representative-stability`(2026-11-03 PR #89로 main에 병합됨). 기하 분석기 PR #86과 독립된 M21 보완 실험이다.
 
 ## 확인한 문제와 변경
 
@@ -40,20 +40,16 @@ baseline → OFF → ON을 세션별로 순차 재생한 마지막 비교에서�
 ./gradlew :core:test :viewer:test
 python tools/analysis/test_analysis.py
 
-# 기준 main에서 먼저 실행
+# 기준 main(42e7cd8)에서 먼저 실행
 ./gradlew :core:replay -Psession=testdata/sessions/20261003_130815_S01 -Pout=data/indoor/baseline/20261003_130815_S01
 
-# 작업 브랜치: 기본 OFF 회귀와 ON 후보를 각각 실행
+# 후보 코드(PR #89로 병합한 판): 기본 OFF 회귀와 ON 후보를 각각 실행
 ./gradlew :core:replay -Psession=testdata/sessions/20261003_130815_S01 -Pout=data/indoor/off/20261003_130815_S01 -PalignFrom=data/indoor/baseline/20261003_130815_S01/align.json
 ./gradlew :core:replay -Psession=testdata/sessions/20261003_130815_S01 -Pout=data/indoor/on/20261003_130815_S01 -PalignFrom=data/indoor/baseline/20261003_130815_S01/align.json -PoverridesFile=core/src/test/config/indoor-stable-rep.json
 python tools/analysis/metrics.py testdata/sessions/20261003_130815_S01 data/indoor/on/20261003_130815_S01
 ```
 
-이 환경에서는 Gradle 배포판 다운로드가 Network is unreachable로 실패했다. 프로젝트에 의존성을 더하지 않고 레포에 지정된 Kotlin 2.4.20·JUnit Console 6.1.3으로 core·viewer 소스와 시험을 직접 컴파일했다. viewer 리소스를 classpath에 포함하고 기본 설정·HRIR·test-output·coreSrc 시스템 속성은 Gradle과 동일하게 줬다. 실제 Android 앱 빌드·설치·청취는 수행하지 않았다.
-
-최종 소스 전체 시험은 **358개 중 357개 통과, 기존 Linux 경로 시험 1개 실패**였다. 새 시험 6개(대표점 5개·설정 1개)는 모두 통과했다. `python tools/analysis/test_analysis.py`는 합성 출력 생성 후 통과했다.
-
-첫 전체 실행의 viewer 리소스 누락은 리소스를 복사한 뒤 해당 시험을 다시 실행해 해결했다. Linux에서 Windows 역슬래시 경로를 쓰는 기존 `ViewerTest.sessions resolve...` 실패는 기준 core + 같은 viewer 소스로도 재현했다. 이 파일은 이번 작업에서 수정하지 않는다.
+작성 당시 Gradle을 받을 수 없는 환경이라 Kotlin CLI와 JUnit Console로 core·viewer 시험을 직접 돌렸다(358개 중 357개 통과, 실패 1은 기준 코드에서도 같은 `ViewerTest`의 Linux 경로 문제). 새 시험(`RepPointTest`·`ConfigLoaderTest`의 `stableTies`)을 포함한 `:core:test :viewer:test`와 `test_analysis.py`는 지금 CI(`.github/workflows/ci.yml`)에서 돈다. Android 앱 빌드·설치·청취는 하지 않았다.
 
 ## 다음 확인 대상
 

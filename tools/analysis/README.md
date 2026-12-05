@@ -17,7 +17,7 @@
 | `error_decomp.py` | M12.0, M20 | 오차 분해(IMPROVE_SPEC §11.1): 면 위치 오차·헛 점·바닥 흔들림·수렴·자세 점프·구간별 옆 벽·회전·루프 닫힘 → `<세션>/error_decomp.json`·`error_decomp_frames.csv`. `--source RAW`면 `_raw`가 붙은 이름(신뢰도 ≥ 30), 앞면은 가장 앞 점 `<대상>_p05`도 |
 | `front_diag.py` | M20 | 앞면 오차 진단: `causes <재생 로그>...`는 6° 초과 블록의 대표점 칸 원인 몫(추적 평활·시야 밖·확인 못 함·감쇠 중·지금 앞면 당김), `front <세션>...`은 앞면 오차의 거리·높이·접근 속도별 표 |
 | `view_corr.py` | M39 | 시점 간 재현·상관: 원시 깊이에서 헛 칸·표면 칸이 시선각 차·거리비·시간차에 따라 다시 맞는 확률과 표면 화소 오차의 쌍 상관 → json. RV 상수 ρ·β의 근거 |
-| `event_eval.py` | M47 | 실외 클릭 정답 채점(IMPROVE_SPEC §9.5): 세계 좌표에서 ① 움직이는 물체 STOP 때 정답 TTC, ② 정지 물체 STOP 누락, ③ 정답 경고 구간 밖 경고 시작(분당, 시각 목록은 주석 `review` 단계용), ④ 진행 방향 5° 넘는 블록(전환·정상), 클릭 검증(정지 물체 여러 거리 흩어짐, 발·머리 끝 차) → `<재생>/event_eval.json`. 세션만 주면 클릭 검증만. `depth_error.py --tof`는 O06 ToF 확인 |
+| `event_eval.py` | M47 | 실외 클릭 정답 채점(IMPROVE_SPEC §9.5): 세계 좌표에서 ① 움직이는 물체 STOP 때 정답 TTC, ② 정지 물체 STOP 누락, ③ 정답 경고 구간 밖 경고 시작(분당, 시각 목록은 주석 `review` 단계용), ④ 진행 방향 5° 넘는 블록(전환·정상), 클릭 검증(정지 물체 여러 거리 흩어짐, 발·머리 끝 차) → `<재생>/event_eval.json`. 세션만 주면 클릭 검증만 |
 | `diagnose.py` | C1, M41 | 사용자 수준 실패 진단: 변형(정답 대입 깊이 × 진행 방향 등)마다 걸은 10 m당 오경보 시작(옆 벽·바닥 높이·그 밖, `metrics.distance_guidance`의 `falseAlarmOnsetsBy`), 깜빡임(분당), 거리 오차, STOP 누락과 세션마다 STOP 구간에 들어갔는지(STOP 시험 범위) → `<접두어>_sessions.csv`·`<접두어>_variants.csv` |
 | `test_analysis.py` | M8, M12.0 | 합성 오프라인 재생·합성 세션으로 분석 도구 자체 점검(CI가 `:core:test` 뒤에 돌린다, M41) |
 | `extract_hrir.py` | M6 | SOFA HRTF → 앱용 수평면 HRIR 바이너리(`assets/hrtf/`) |
@@ -35,13 +35,23 @@
 | `m51/eval_circ.py`, `m51/judge_h.py` | M51 | 순환 확인과 H 판정(`m51/run.sh`가 돌린 재생 결과로, 변형 설정은 `m51/ov_*.json`) |
 | `label_band.py` | M54 | 평활 깊이·원시 깊이·라벨 영상을 core와 같은 짝짓기로 맞춰 잰다(재생 없음) |
 | `occupancy.py` | M55 | 칸 관측 기록(`cell_obs.bin.gz`, core `CellTrace`)으로 점유 규칙을 재생 없이 다시 돌린다 |
-| `relay_impact.py` | M67 | 데모 중계 업로더가 S10 안내에 주는 영향 |
-| `relay_hold.py` | M68 | 데모 중계 묵힘(`holdMs`) 정하기 |
+| `relay_impact.py` | M67 | 데모 중계(운영 종료) 업로더가 S10 안내에 주는 영향 |
+| `relay_hold.py` | M68 | 데모 중계(운영 종료) 묵힘(`holdMs`) 정하기 |
 | `m69_judge.py`, `m69_repeat.py` | M69 | 점자블록 말 판정(정답 `m69_truth.json` vs 재생 `speech.csv`)과 같은 녹화 반복 실행의 말 일치 |
 | `m71_signals.py` | M71 | 신호등 말 판정(재생 `speech.csv` vs 세션 정답 `annotations/signals.json`) |
 | `heat_bands.py` | M74 | S10 실행 기록을 배터리 온도 구간으로 묶어 설정 A/B 비교 |
 
+`spaces.json`(M31, M47)은 스크립트가 아니라 녹화 공간과 역할(조정용 T·확인용 H) 규칙이다. 확인용 세션은 판정 마일스톤 전에 재생·viewer·지표를 돌리지 않는다.
+
 환경 (PowerShell, 저장소 루트, Python 3.11):
+
+```powershell
+uv venv --python 3.11 .venv
+uv pip install --python .venv\Scripts\python.exe -r tools/analysis/requirements.txt
+.venv\Scripts\python.exe tools/analysis/spike_check.py data/sessions/<세션ID>
+```
+
+아래 흐름은 M8~M21과 M41(C1 진단)까지만 적었다. 그 뒤 분석은 위 표의 스크립트 설명과 `docs/DECISIONS.md`의 해당 마일스톤 줄에 있다.
 
 M8 흐름 (정답 `annotations/obstacles.json` 형식은 docs/FORMAT.md):
 
@@ -51,7 +61,7 @@ cd tools/analysis
 ..\..\.venv\Scripts\python.exe metrics.py ../../data/sessions/<세션ID> ../../core/build/replay/<세션ID>/default
 ..\..\.venv\Scripts\python.exe plots.py   ../../data/sessions/<세션ID> ../../core/build/replay/<세션ID>/default --at 4 7.5
 ..\..\.venv\Scripts\python.exe report.py  ../../core/build/replay/*/default
-./gradlew :core:test; ..\..\.venv\Scripts\python.exe test_analysis.py   # 자체 점검
+..\..\gradlew.bat -p ..\.. :core:test; ..\..\.venv\Scripts\python.exe test_analysis.py   # 자체 점검
 ```
 
 M10 흐름 (비교 실험, 지속 동작):
@@ -134,12 +144,4 @@ M12.0 흐름 (오차 분해, 지도 없이 세션만 읽음. `--runs`는 선택:
 ./gradlew :core:replay -Psession=data/sessions/<세션ID>      # 선택(core 바닥 비교용)
 cd tools/analysis
 ..\..\.venv\Scripts\python.exe error_decomp.py --runs ../../core/build/replay ../../data/sessions/<세션ID> ...   # 요약 표 출력
-```
-
-환경:
-
-```powershell
-uv venv --python 3.11 .venv
-uv pip install --python .venv\Scripts\python.exe -r tools/analysis/requirements.txt
-.venv\Scripts\python.exe tools/analysis/spike_check.py data/sessions/<세션ID>
 ```
