@@ -6,7 +6,7 @@
 
 ![역할: 지팡이를 보조, 일반 폰에서](docs/images/role.png)
 
-*최종 발표자료([references/39](references/39_최종_발표자료.pdf)) 8쪽. 지팡이는 발 앞 1 m의 바닥을 맡고, 앱은 가슴에 단 폰 카메라로 앞 2.5 m 안을 머리 높이까지 본다.*
+*최종 발표자료([references 39](docs/references/final/39_최종_발표자료.pdf)) 8쪽. 지팡이는 발 앞 1 m의 바닥을 맡고, 앱은 가슴에 단 폰 카메라로 앞 2.5 m 안을 머리 높이까지 본다.*
 
 ## 목차
 
@@ -56,7 +56,7 @@ flowchart LR
   W --> E
 ```
 
-월드 점은 깊이 영상의 화소를 카메라 자세로 세계 좌표에 옮긴 점이고, 복셀은 공간을 나눈 5 cm 정육면체 칸이다. 장애물은 이 세계 좌표의 지도(복셀 지도)에 고정되어 있다. 그래서 지도가 조금 늦어도 몸을 돌리면 소리 방향은 바로 바뀌고, 가까이 가서 카메라 아래로 빠진 낮은 장애물도 지도에 남는다. 소리는 SADIE II 데이터베이스의 머리전달함수(HRTF)로 만든다. 자세한 구조는 기술보고서([references/36](references/36_기술보고서.pdf)) 4~6장에 있다.
+월드 점은 깊이 영상의 화소를 카메라 자세로 세계 좌표에 옮긴 점이고, 복셀은 공간을 나눈 5 cm 정육면체 칸이다. 장애물은 이 세계 좌표의 지도(복셀 지도)에 고정되어 있다. 그래서 지도가 조금 늦어도 몸을 돌리면 소리 방향은 바로 바뀌고, 가까이 가서 카메라 아래로 빠진 낮은 장애물도 지도에 남는다. 소리는 SADIE II 데이터베이스의 머리전달함수(HRTF)로 만든다. 자세한 구조는 기술보고서([references 36](docs/references/final/36_기술보고서.pdf)) 4~6장에 있다.
 
 아래 여덟 설계 원칙은 MVP 명세([MVP_SPEC §2.2](docs/MVP_SPEC.md#22-반드시-지킬-설계-원칙))에서 정했고 끝까지 완화하지 않았다. 앞의 다섯은 안전, 뒤의 셋은 개발 원칙이다.
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ## 3. 결과
 
-아래 표는 기술보고서([references/36](references/36_기술보고서.pdf)) 표 10을 옮긴 것이고, 근거는 보고서 8.1~8.5절에 있다. 보고서가 근거로 삼은 코드는 main 2026-11-25(커밋 `c08b7d65`)다. 연속 동작과 처리 시간은 S10에서 쟀고, 나머지는 팀이 직접 걸으며 찍은 녹화를 PC에서 앱과 같은 코드로 다시 돌려 얻었다. 목표는 명세의 가설, 실외 목표를 정할 때 같이 정한 성공 기준([DECISIONS](docs/DECISIONS.md) 2026-11-01), 제안서에서 왔고, 시각장애인 사용자에게 확인한 값이 아니다.
+아래 표는 기술보고서([references 36](docs/references/final/36_기술보고서.pdf)) 표 10을 옮긴 것이고, 근거는 보고서 8.1~8.5절에 있다. 보고서가 근거로 삼은 코드는 main 2026-11-25(커밋 `c08b7d65`)다. 연속 동작과 처리 시간은 S10에서 쟀고, 나머지는 팀이 직접 걸으며 찍은 녹화를 PC에서 앱과 같은 코드로 다시 돌려 얻었다. 목표는 명세의 가설, 실외 목표를 정할 때 같이 정한 성공 기준([DECISIONS](docs/DECISIONS.md) 2026-11-01), 제안서에서 왔고, 시각장애인 사용자에게 확인한 값이 아니다.
 
 | 목표 | 결과 | 판단 |
 |---|---|---|
@@ -102,7 +102,7 @@ flowchart LR
 - 2026-12-01 S10 최적화: 데모 전 기기 설정 묶음을 만들었는데, 이 S10에서 실제로 바뀌는 것은 애니메이션 끔과 백그라운드 앱 정리뿐이었다. 10분 실내 비교로는 효과를 가르지 못했다.
 - 2026-12-02 리허설: 900 ms 한도에서도 켠 지 4~7분 뒤 정보 나이 중앙값이 353~584 ms로 늘고 확인 불가가 1분 단위로 최대 29%였다. 원인은 확인하지 않았다.
 - 2026-12-03~04 동영상 데모: 차 장면은 공개 영상을 재현해 앱 규칙으로 만든 소리이고, 신호 장면은 녹화를 PC에서 재생한 소리다.
-- 2026-12-04 최종 데모를 했다. 진행안은 [references/38](references/38_최종_데모_진행안.pdf), 발표자료는 [references/39](references/39_최종_발표자료.pdf)에 있다. 데모 결과는 따로 기록하지 않았다.
+- 2026-12-04 최종 데모를 했다. 진행안은 [references 38](docs/references/final/38_최종_데모_진행안.pdf), 발표자료는 [references 39](docs/references/final/39_최종_발표자료.pdf)에 있다. 데모 결과는 따로 기록하지 않았다.
 
 ## 4. 한계
 
@@ -166,8 +166,8 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Andro
 | `core/` | 순수 Kotlin(JVM) | 알고리즘 전부: 깊이 처리, 바닥·복셀 지도, 군집·추적, 안내 판단, HRTF 렌더러, 상황·말 규칙, 녹화 재생, 정답 비교. Android 의존 없음 | 17,196 · 595 |
 | `app/` | Kotlin(Android) | ARCore 입력, 스레드, 오디오 출력, 노면 모델 실행, TTS, 사용자·개발 화면, 녹화 | 6,023 · 22 |
 | `viewer/` | Kotlin + Swing(JDK만) | PC 평가 GUI, 데모 중계 서버, 사운드팩, 동영상 데모. 알고리즘 없음 | 3,187 · 24 |
-| `tools/` | Python · PowerShell | 녹화·재생 분석, PC·기기 준비 스크립트, 노면 모델 학습 | 9,605(Python) |
-| `prototypes/` | Python | core로 옮기기 전의 알고리즘 프로토타입 4개 | 3,473 |
+| `tools/` | Python · PowerShell | 녹화·재생 분석, PC·기기 준비 스크립트, 노면 모델 학습 | 9,605(Python, prototypes 빼고) |
+| `tools/prototypes/` | Python | core로 옮기기 전의 알고리즘 프로토타입 4개 | 3,473 |
 | `testdata/` | — | 대표 녹화 경량본 65개(`arcore.mp4` 제외)와 정답 주석 | — |
 
 줄 수는 2026-12-05 기준, 빈 줄과 시험 코드를 뺀 Kotlin·Python 줄이다. 시험은 `@Test` 수다.
@@ -182,18 +182,18 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Andro
 | [`docs/DEMO.md`](docs/DEMO.md) | 최종 데모 진행표(계획의 기록) |
 | [`docs/LICENSES.md`](docs/LICENSES.md) | 의존성·모델·데이터 라이선스 |
 | [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | PC·기기 준비, 녹화, 평가 GUI 사용법, 코드·기록·Git 규칙 |
-| [`docs/milestones/`](docs/milestones/) | M10~M31 보고서와 녹화 체크리스트 |
-| [`docs/experiments/`](docs/experiments/) | 회전·가슴 고정·실내 형태·추적 실험 기록 |
+| [`docs/records/milestones/`](docs/records/milestones/) | 지난 기록: M10~M31 보고서와 녹화 체크리스트 |
+| [`docs/records/experiments/`](docs/records/experiments/) | 지난 기록: 회전·가슴 고정·실내 형태·추적 실험 |
 | `docs/guides/` | 도구 안내서: [음원 기록 내보내기](docs/guides/SONIFICATION_EXPORT.md), [TTS 상태 안내](docs/guides/TTS_STATUS_GUIDANCE.md), [가상 장애물 TTS 시험](docs/guides/VIRTUAL_TTS_TEST.md), [viewer 등장·소실 효과음](docs/guides/VIEWER_OBJECT_CUES.md) |
-| [`docs/milepost/`](docs/milepost/README.md) | 개발 방법론과 대표 검토 문서 5개 |
+| [`docs/records/milepost/`](docs/records/milepost/README.md) | 지난 기록: 개발 방법론과 대표 검토 문서 5개 |
 | [`tools/analysis/`](tools/analysis/README.md) | 분석 스크립트 사용법 |
-| `references/` | 과제 제출 문서 01~40(PDF, 발표자료는 pptx도). 처음 볼 것: [01 프로포절](references/01_프로포절.pdf), [36 기술보고서](references/36_기술보고서.pdf), [38 최종 데모 진행안](references/38_최종_데모_진행안.pdf), [39 최종 발표자료](references/39_최종_발표자료.pdf) |
+| [`docs/references/`](docs/references/README.md) | 과제 제출 문서 01~40(PDF). 기획·조사·멘토링·진행·최종 묶음 폴더에 있고, 번호 목록은 README에 있다. 처음 볼 것: [01 프로포절](docs/references/planning/01_프로포절.pdf), [36 기술보고서](docs/references/final/36_기술보고서.pdf), [38 최종 데모 진행안](docs/references/final/38_최종_데모_진행안.pdf), [39 최종 발표자료](docs/references/final/39_최종_발표자료.pdf) |
 
 ## 7. 개발 방식과 AI 도구
 
 작업은 마일스톤(M0~M74) 단위로 나눴고, 목록과 끝 상태는 [IMPROVE_SPEC §13](docs/IMPROVE_SPEC.md#13-마일스톤)에 있다. 마일스톤마다 브랜치를 만들고 PR로 main에 합쳤다. CI(GitHub Actions)가 PR마다 에이전트 지침 짝, core·viewer 시험, 분석 도구 자체 점검을 돌린다. 알고리즘은 먼저 core의 합성 장면 시험으로, 다음에 녹화 재생으로 확인했다. 개발 규칙은 [DEVELOPMENT §2·§3](docs/DEVELOPMENT.md#2-개발-안내)에 있다.
 
-개발에는 AI 코딩 에이전트(Claude Code, Codex)를 썼다. 두 에이전트는 같은 지침을 [`CLAUDE.md`](CLAUDE.md)와 [`AGENTS.md`](AGENTS.md)로 읽고, CI가 두 파일이 같은지 검사한다. M12.2(2026-10-10)부터는 목표마다 제안서를, 마일스톤마다 설계·결과 문서를 Claude가 쓰고 개발자가 검토한 뒤 진행했다(검토 문서 109개 중 대표 5개가 [`docs/milepost/`](docs/milepost/README.md)에 있다). 문서에서 "Claude 의견"으로 표시한 문단은 AI의 해석이며 팀이 합의한 것이 아니다. DECISIONS와 IMPROVE_SPEC의 따옴표 인용은 개발자의 말 원문이고, 2026-12-05 정리에서 18곳만 따옴표 없는 요약("사용자 지적: …")으로 바꿨다.
+개발에는 AI 코딩 에이전트(Claude Code, Codex)를 썼다. 두 에이전트는 같은 지침을 [`CLAUDE.md`](CLAUDE.md)와 [`AGENTS.md`](AGENTS.md)로 읽고, CI가 두 파일이 같은지 검사한다. M12.2(2026-10-10)부터는 목표마다 제안서를, 마일스톤마다 설계·결과 문서를 Claude가 쓰고 개발자가 검토한 뒤 진행했다(검토 문서 109개 중 대표 5개가 [`docs/records/milepost/`](docs/records/milepost/README.md)에 있다). 문서에서 "Claude 의견"으로 표시한 문단은 AI의 해석이며 팀이 합의한 것이 아니다. DECISIONS와 IMPROVE_SPEC의 따옴표 인용은 개발자의 말 원문이고, 2026-12-05 정리에서 18곳만 따옴표 없는 요약("사용자 지적: …")으로 바꿨다.
 
 ## 8. 팀과 라이선스
 

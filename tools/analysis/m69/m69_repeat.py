@@ -6,7 +6,7 @@
 - 회차마다 m69_judge.py 판정(거짓 갈림·꺾임, 맞은 자리, 계단 거꾸로)도 센다.
 시각 = 세션 frames.csv 첫 tNs부터의 초.
 
-사용: python tools/analysis/m69_repeat.py <root> [--window 1.0] [--truth tools/analysis/m69_truth.json] [--sessions data/sessions]
+사용: python tools/analysis/m69/m69_repeat.py <root> [--window 1.0] [--truth tools/analysis/m69/m69_truth.json] [--sessions data/sessions]
 """
 import argparse
 import csv
@@ -52,7 +52,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('root')
     ap.add_argument('--window', type=float, default=1.0)
-    ap.add_argument('--truth', default='tools/analysis/m69_truth.json')
+    ap.add_argument('--truth', default='tools/analysis/m69/m69_truth.json')
     ap.add_argument('--sessions', default='data/sessions')
     a = ap.parse_args()
     for method in sorted(os.listdir(a.root)):

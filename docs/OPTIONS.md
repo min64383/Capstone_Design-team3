@@ -56,7 +56,7 @@ PC 기준선 칸은 `app/src/main/assets/config/default.json`(시험·PC 재생�
 | 군집·추적 | `vision.maxSpeedMps` {PERSON 2.5, VEHICLE 6.9}(RAW_MASK 시작 게이트를 마스크 점 다수 라벨로) | M49: 6.9 하나면 원시 진입 첫 부분 측정 뜀 통과(150338 첫 속도 2.66 → 0.72 m/s, 정답 0.75) | (값) | M50 |
 | 군집·추적 | `falsePositiveFilter.*`, `geometry.*` | 팀 코드, 판정 기록 없음 | 끔 | 미실시(개발 종료) |
 | 진행 방향 | `heading.windowS` 1.0 → 2.0 | M18 기본값(문헌 값) | 2.0 | — |
-| 진행 방향 | `heading.cameraSigmaDeg` 0 → 2.3 (가중 결합) | M42 | 0 | 기본값 후보 아님(사용자, 2026-10-31): 팀원 회전 개선 뒤 비교 → M62(11-16 회전 4세션): 가슴 고정과 가깝고 몸 방향 정답이 없어 자료로 고르지 못함(`docs/experiments/ROTATION_REAL_RESULT.md`) |
+| 진행 방향 | `heading.cameraSigmaDeg` 0 → 2.3 (가중 결합) | M42 | 0 | 기본값 후보 아님(사용자, 2026-10-31): 팀원 회전 개선 뒤 비교 → M62(11-16 회전 4세션): 가슴 고정과 가깝고 몸 방향 정답이 없어 자료로 고르지 못함(`docs/records/experiments/ROTATION_REAL_RESULT.md`) |
 | 통로 판정 | `corridor.edgeOutsideM` 0 → 0.15 (M22 W) | M22 꺼진 옵션 | 0 | M44에서 안 함 → M36(뺌, 2026-11-01), 미실시 |
 | 통로 판정 | `corridor.cutEnd` (M25 E) | M25 꺼진 옵션 | false | M44에서 안 함 → M36(뺌, 2026-11-01), 미실시 |
 | 통로 판정 | `corridor.wallAlign` (M42 C) | M42 이전 판 확인 재생: 오경보 늘어 채택 안 함 | false | M44에서 안 함 → M36(뺌, 2026-11-01), 미실시 |

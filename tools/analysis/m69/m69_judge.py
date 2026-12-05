@@ -4,7 +4,7 @@
 - 계단: stairs = up 세션에서 "내려가는 계단", down 세션에서 "올라가는 계단"은 거꾸로. down 세션에서 "내려가는 계단"을 말한 시각·거리도 적는다.
 시각 = 세션 frames.csv 첫 행 tNs부터의 초, 프레임 = frames.csv의 frameIndex.
 
-사용: python tools/analysis/m69_judge.py <정답 json> <재생 출력 폴더(세션별 하위 폴더)> [세션 폴더 루트 = data/sessions]
+사용: python tools/analysis/m69/m69_judge.py <정답 json> <재생 출력 폴더(세션별 하위 폴더)> [세션 폴더 루트 = data/sessions]
 """
 import bisect
 import csv

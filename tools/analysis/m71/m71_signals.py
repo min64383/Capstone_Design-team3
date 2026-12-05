@@ -1,6 +1,6 @@
 """M71 신호 판정(설계 5.3절): 재생 묶음 폴더의 speech.csv를 세션 정답 annotations/signals.json과 견준다.
 
-    python tools/analysis/m71_signals.py <재생 묶음 폴더> [<재생 묶음 폴더> ...]
+    python tools/analysis/m71/m71_signals.py <재생 묶음 폴더> [<재생 묶음 폴더> ...]
 
 재생 묶음 폴더 = 세션 ID 폴더들을 담은 폴더(data/sweeps/m71/out/<이름>). 정답이 없는 세션은 신호 전환이 없는 것으로 본다(기존 76세션·M69 장면).
 ① 거짓 전환: “초록불로 바뀜”이 정답 전환(시야 안) 뒤 [0, 3] s 안이 아니면 거짓. 보정 세션은 따로 센다.
@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 GREEN, RED = "초록불로 바뀜", "빨간불"
 WITHIN_S = 3.0
 

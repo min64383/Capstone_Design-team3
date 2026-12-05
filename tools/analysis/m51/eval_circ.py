@@ -56,7 +56,7 @@ class beta:  # scipy 없이 Clopper–Pearson에 필요한 분위수만(이분�
         return (lo + hi) / 2
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "prototypes/python/motion_judge"))
+sys.path.insert(0, str(ROOT / "tools/prototypes/motion_judge"))
 import derive as D  # noqa: E402
 import stage0 as S  # noqa: E402
 

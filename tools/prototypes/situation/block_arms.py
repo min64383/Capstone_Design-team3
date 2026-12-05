@@ -2,7 +2,7 @@
 
 너머의 깊이 확인은 기록의 노면 점 낮음(block_points.csv, 없으면 라벨만)으로 한다. 최종 구현은 core `BlockArms`(README 참고).
 
-사용: python prototypes/python/situation/block_arms.py <재생 출력 폴더> [--plot 초,초,...] [--t0 <첫 장 tNs>] [--recent]
+사용: python tools/prototypes/situation/block_arms.py <재생 출력 폴더> [--plot 초,초,...] [--t0 <첫 장 tNs>] [--recent]
 """
 import argparse
 import math

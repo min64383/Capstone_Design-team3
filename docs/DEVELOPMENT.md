@@ -390,9 +390,9 @@ git clone https://github.com/min64383/Capstone_Design-team3.git; cd Capstone_Des
 ├── tools/tts-tests/                        TTS 시험
 ├── tools/logo/                             앱 로고 원본(편집기 logo-editor.html)과 내보내기 export.py(로고 PNG·앱 스플래시·아이콘 리소스)
 ├── tools/setup/                            PC 준비(setup-windows: 앱 개발 전체, setup-viewer: 기기 없는 viewer 개발)·기기 확인·세션 가져오기 PowerShell 스크립트 (§1), 공통 함수 common.ps1
-├── prototypes/python/<모듈>/               다른 언어 프로토타입 4개(foot_contact, label_cluster, motion_judge, situation), Kotlin core로 이식 전제 (§2.8)
-├── docs/                                   명세·결정·형식·라이선스·데모, 보고서(milestones/)·실험(experiments/)·안내서(guides/)·검토 문서(milepost/), 화면 시안(ui/)
-├── references/                             과제 제출 문서(프로포절·조사 보고서·멘토링 보고서·기술보고서·발표자료, PDF·pptx). 구현 기준 아님
+├── tools/prototypes/<모듈>/                다른 언어 프로토타입 4개(foot_contact, label_cluster, motion_judge, situation), Kotlin core로 이식 전제 (§2.8)
+├── docs/                                   명세·결정·형식·라이선스·데모, 안내서(guides/), 화면 시안(ui/), 지난 기록(records/: 보고서 milestones/·실험 experiments/·검토 문서 milepost/)
+├── docs/references/                        과제 제출 문서(프로포절·조사 보고서·멘토링 보고서·기술보고서·발표자료, PDF). 묶음 폴더별, 번호 목록 README.md. 구현 기준 아님
 ├── testdata/sessions/                      PC 분석용 대표 녹화 경량본 65개 (arcore.mp4 제외, testdata/README.md)
 └── data/                                   (git 제외) 녹화 세션, 노면 모델, 재생·실행 결과
 ```
@@ -479,13 +479,13 @@ powershell -ExecutionPolicy Bypass -File tools\setup\check-agent-docs.ps1   # �
 #### 위치
 
 ```
-prototypes/<언어>/<모듈>/          모듈 이름은 core 패키지와 같게: geometry, mapping, tracking, guidance, audio, pipeline
+tools/prototypes/<모듈>/          모듈 이름은 core 패키지와 같게: geometry, mapping, tracking, guidance, audio, pipeline
 ├── README.md                      상태(실험 중 / 이식 중 / 이식 완료 <커밋>), 대응하는 명세 절, core 파일
 ├── *.py                           구현
 └── golden.py                      골든 벡터 생성 스크립트 (아래)
 ```
 
-실행 결과·그림은 `data/` 아래에 둔다(git 제외). 지금 `prototypes/python/` 아래에 모듈 네 개(foot_contact, label_cluster, motion_judge, situation)가 있고, 모듈 이름은 core 패키지가 아니라 기능 이름을 썼다.
+실행 결과·그림은 `data/` 아래에 둔다(git 제외). 지금 `tools/prototypes/` 아래에 모듈 네 개(foot_contact, label_cluster, motion_judge, situation)가 있고, 모듈 이름은 core 패키지가 아니라 기능 이름을 썼다.
 
 #### 이식을 쉽게 하는 규칙
 
@@ -494,7 +494,7 @@ prototypes/<언어>/<모듈>/          모듈 이름은 core 패키지와 같게
 | 함수 경계 | 명세 §7의 클래스·함수 단위와 이름을 그대로 따른다. 입력·출력은 명세 §6 데이터 계약(`PoseFrame`, `DepthFrame`, `Obstacle`, `ObstacleSnapshot`, `AudioCmd`, `GuidanceOutput`)과 같은 필드·이름으로 만든다(Python이면 `@dataclass(frozen=True)`) | 이식할 때 구조를 다시 설계하지 않도록 |
 | 좌표·단위 | 월드(W, +Y 위)와 카메라(C_cv: +Y 아래, +Z 앞)만 쓴다(명세 §5). 이름에 단위 포함(`distance_m`, `t_capture_ns`, `azimuth_deg`) | Kotlin과 같은 규약 |
 | 수치 타입 | 실수는 **32비트**(`numpy.float32`), 시각은 **64비트 정수 ns**(`int64`). 깊이는 `uint16` mm | `core`는 `Float`/`Long`/`ShortArray`를 쓴다. 64비트로 개발하면 이식 후 결과가 달라진다 |
-| 설정 | 수치는 `app/src/main/assets/config/default.json`을 읽어 쓴다. 새 파라미터는 `prototypes/<언어>/config.override.json`에 두고 기본 설정 위에 덮어쓴다 | 설정의 원본은 하나. `default.json`에 키를 먼저 넣으면 Kotlin 설정 로더가 "모르는 키" 오류를 낸다. 새 키는 이식할 때 `default.json`·`Config.kt`·명세 §12에 함께 올린다 |
+| 설정 | 수치는 `app/src/main/assets/config/default.json`을 읽어 쓴다. 새 파라미터는 `tools/prototypes/config.override.json`에 두고 기본 설정 위에 덮어쓴다 | 설정의 원본은 하나. `default.json`에 키를 먼저 넣으면 Kotlin 설정 로더가 "모르는 키" 오류를 낸다. 새 키는 이식할 때 `default.json`·`Config.kt`·명세 §12에 함께 올린다 |
 | 설계 원칙 | 명세 §2.2를 그대로 지킨다: 과거 값만 쓰기, 정보 나이 만료, 시야 밖 복셀 보존, 무음 ≠ 안전 | 원칙 위반은 이식해도 위반 |
 | 라이브러리 | `numpy`까지만 기본으로 쓴다. `scipy`·`sklearn`·`opencv`처럼 알고리즘 자체를 라이브러리에 맡기는 것은 쓰지 않는다. 꼭 필요하면 Kotlin으로 직접 구현할 수 있는지 먼저 확인하고, 새 의존성은 승인 후 `docs/LICENSES.md`에 기록 | `core`는 외부 라이브러리를 쓰지 않는다. 라이브러리에 기댄 알고리즘은 이식 비용이 크다 |
 | 벡터화 | `numpy` 벡터 연산은 써도 되지만, 이식할 때 옮길 반복문 구조를 주석으로 적는다 | Kotlin에서는 원시 배열 반복문으로 옮긴다 |
@@ -510,7 +510,7 @@ prototypes/<언어>/<모듈>/          모듈 이름은 core 패키지와 같게
 core/src/test/resources/golden/<모듈>/<케이스>.json
 {
   "case": "voxel_map_sc02_box",            // 이름. 가능하면 부록 B 합성 장면 ID(SC-xx)를 포함
-  "source": "prototypes/python/mapping @ <커밋>",
+  "source": "tools/prototypes/mapping @ <커밋>",
   "configOverride": { ... },               // default.json 위에 덮어쓴 값 (없으면 {})
   "input": { ... },                        // 명세 §6 데이터 계약 필드 이름 그대로
   "expected": { ... },

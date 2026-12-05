@@ -10,7 +10,7 @@ import java.util.Locale
 import kotlin.math.*
 import kotlin.random.Random
 
-/** Evaluation only. Does not change Heading or app settings. See docs/experiments/ROTATION_EXPERIMENT.md. */
+/** Evaluation only. Does not change Heading or app settings. See docs/records/experiments/ROTATION_EXPERIMENT.md. */
 object RotationExperiment {
     private const val FPS = 30
     private const val STAND_S = 1f

@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "prototypes/python/motion_judge"))
+sys.path.insert(0, str(ROOT / "tools/prototypes/motion_judge"))
 sys.path.insert(0, str(ROOT / "tools/analysis"))
 import derive as D  # noqa: E402
 import stage0 as S  # noqa: E402

@@ -1,6 +1,6 @@
 {
  "case": "foot_contact_synthetic",
- "source": "prototypes/python/foot_contact/golden.py",
+ "source": "tools/prototypes/foot_contact/golden.py",
  "configOverride": {
   "vision": {
    "footEdgePx": 2,
