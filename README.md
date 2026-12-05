@@ -1,6 +1,6 @@
 <img src="docs/images/poster.png" alt="HEARSPACE: 흰지팡이와 함께, 폰 하나로 앞을 듣는 시각장애인 보행 보조 앱" width="100%">
 
-중앙대학교 소프트웨어학부 캡스톤디자인(1) 3조 · 2026-09-10 ~ 2026-12-04 · [기술보고서](docs/references/final/36_기술보고서.pdf) · [최종 발표자료](docs/references/final/39_최종_발표자료.pdf)
+중앙대학교 소프트웨어학부 캡스톤디자인(1) 3조 「시각 정보의 청각 변환을 활용한 시각장애인 보행 보조 서비스」 · 2026-09-10 ~ 2026-12-04 · [기술보고서](docs/references/final/36_기술보고서.pdf) · [최종 발표자료](docs/references/final/39_최종_발표자료.pdf)
 
 ## 무엇을 하나
 
@@ -8,7 +8,7 @@
 
 <img src="docs/images/range.png" alt="안내 범위" width="100%">
 
-- **경고음.** 진행 방향 통로(폭 0.8 m, 길이 3.5 m, 높이 2 m) 안의 장애물을 그 방향에서 들리는 소리로 낸다. 주의 구간(1~2.5 m)은 새로 나타나거나 다가오면, 멈춤 구간(1 m 안)은 서 있어도 울린다. 가까울수록 크고, 높이는 음높이로 들린다.
+- **경고음(공간음향).** 진행 방향 통로(폭 0.8 m, 길이 3.5 m, 높이 2 m) 안의 장애물을 그 방향에서 들리는 소리로 낸다. 주의 구간(1~2.5 m)은 새로 나타나거나 다가오면, 멈춤 구간(1 m 안)은 다가오지 않아도 울린다. 2.5 m 너머는 추적만 하고 소리를 내지 않는다. 가까울수록 크고, 높이는 음높이로 들린다.
 - **음성 안내.** 실외에서 점자블록 위 물체와 블록의 꺾임·갈림·끝, 내려가는 계단, 다가오는 사람·차를 짧은 말로 알린다. 보행 신호 안내도 만들었지만 기본값은 꺼 두었다.
 - **하지 않는 것.** 길 찾기와 지도 앱 연동. LiDAR나 별도 센서를 쓰지 않고, 처리는 모두 폰 안에서 한다.
 
@@ -51,8 +51,8 @@ flowchart LR
 | 과거 값만 쓴다 | 미래 프레임을 기다리면 그만큼 안내가 늦다 |
 | 스레드 사이는 최신 값 교체 | 쌓인 값은 이미 지나간 순간이다 |
 | 빠른·느린 경로를 나눈다 | 지도가 늦어도 몸을 돌리면 소리 방향은 바로 바뀐다 |
-| 오래된 정보로는 소리를 내지 않는다 | 정보 나이가 한도를 넘으면 그 음원을 끈다 |
-| 무음은 "장애물 없음"이 아니다 | 판단할 수 없으면 "확인 불가" 알림음과 진동을 따로 낸다 |
+| 오래된 정보로는 소리를 내지 않는다 | 정보 나이(깊이 영상을 찍은 뒤 지난 시간)가 한도를 넘으면 그 음원을 끈다 |
+| 무음은 "장애물 없음"이 아니다 | 판단할 수 없으면 "확인 불가" 알림음과 긴 진동을 따로 낸다 |
 | 시야 밖 복셀은 지우지 않는다 | 카메라 아래로 빠진 낮은 장애물을 가장 가까운 순간에 놓치지 않는다 |
 | 수치는 설정에서 읽는다 | 같은 녹화에서 값만 바꿔 비교한다 |
 | 알고리즘은 기기와 분리한다 | `core`에 Android 의존이 없어 앱과 PC 도구가 같은 코드를 쓴다 |
@@ -74,7 +74,7 @@ flowchart LR
 
 | 목표 | 결과 | 판단 |
 |---|---|---|
-| 실내: 멈춤 놓침 0 | 판정 녹화 11개에서 0. 규칙을 바꾼 21세션 재측정에서는 기준 설정도 2건 | 11개 녹화로는 충족 |
+| 실내: 멈춤 놓침 0 | 판정 녹화 11개에서 모든 단계 0. 규칙을 바꿔 다시 잰 21세션에서는 기준 설정도 2건 놓침 | 11개 녹화로는 충족 |
 | 실내: 방향 오차 p95 6° 이하 | 걷는 물체 녹화 9개 중 3개 불합격 | 못 미침 |
 | 실내: 놓친 경고·오경보 각 10% 이하 | 17개 중 각각 4개·7개 불합격 | 못 미침(오경보는 정답 깊이를 넣으면 0) |
 | 10분 넘게 연속 동작 | 30분 시험에서 멈추거나 죽지 않음, 앱 처리 탓 확인 불가 0(첫 시험은 5분째 확인 불가 94%) | 당시 설정으로 충족 |
@@ -85,6 +85,8 @@ flowchart LR
 | 상황: 내려가는 계단을 놓치지 않음 | 라벨 규칙은 녹화 4개 중 0개, 가로줄 규칙은 개발 녹화 4곳 모두 | 못 미침 |
 | 처리 시간 p95 226 ms 이하 | 30분 시험 114.9·148.2 ms | 당시 설정으로 충족, 지금 설정은 재지 않음 |
 | 실사용자 평가(제안서) | 하지 못함 | — |
+
+실외 세 행은 결과를 본 뒤 앱 설정을 정해서 엄밀한 확인용 결과가 아니다(아래 "결과를 읽는 법").
 
 <details>
 <summary>결과를 읽는 법</summary>
@@ -147,12 +149,14 @@ flowchart LR
 녹화를 앱과 같은 코드로 다시 돌려 카메라 영상, 위에서 본 지도, 소리를 함께 보고 듣는다(헤드폰 권장).
 
 ```powershell
-git clone --depth 1 https://github.com/min64383/Capstone_Design-team3.git   # 녹화 때문에 약 0.9 GB
+git clone --depth 1 https://github.com/min64383/Capstone_Design-team3.git
 cd Capstone_Design-team3
-powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1      # 준비 확인과 viewer 시험(처음엔 몇 분)
-.\gradlew.bat :core:test                                                    # 합성 장면 시험
-.\gradlew.bat :viewer:run -Psession=20261003_130815_S01                      # 평가 GUI로 녹화 재생
+powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1
+.\gradlew.bat :core:test
+.\gradlew.bat :viewer:run -Psession=20261003_130815_S01
 ```
+
+차례로 받기(녹화 때문에 약 0.9 GB, `--depth 1`은 커밋 기록을 빼서 빠름), 준비 확인과 viewer 시험(처음엔 내려받기로 몇 분), 합성 장면 시험, 평가 GUI로 녹화 재생이다.
 
 <img src="docs/images/viewer.png" alt="평가 GUI: 캐리어에 다가가는 녹화" width="640">
 
@@ -160,7 +164,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1      # 준
 
 | 세션 | 장면 | 볼 것 |
 |---|---|---|
-| `20261003_130815_S01` | 캐리어 정면 | 정면 소리가 다가가며 커지고, 1 m 안에서는 서 있어도 울림 |
+| `20261003_130815_S01` | 캐리어 정면 | 정면 소리가 다가가며 커지고, 1 m 안에서는 멈춰 서도 울림 |
 | `20261003_131039_S01` | 눕힌 낮은 캐리어 | 카메라 아래로 빠진 뒤에도 멈춤 소리가 이어짐 |
 
 <details>
@@ -171,7 +175,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1      # 준
 | `20261003_135718_S01` | S03 캐리어가 통로 오른쪽 가장자리에 걸침 | 통로에 걸친 물체의 소리 방향 |
 | `20260928_190833_S01` | S01 빈 복도 | 통로가 비었을 때 소리가 나지 않는지(정답은 끝의 문 하나). 카메라 영상은 빠져 있다 |
 
-- 세션 ID 끝은 모두 `_S01`이지만 실제 장면은 각 세션의 정답 파일이 기준이다(위 두 세션은 S02, S07).
+- 세션 ID 끝은 모두 `_S01`이지만 실제 장면은 각 세션의 정답 파일이 기준이다(본문 표의 두 세션은 S02, S07).
 - `setup-viewer.ps1`은 Git이나 JDK가 없으면 winget으로 설치하고(패키지 약관에 대신 동의) 사용자 `JAVA_HOME`을 정한다. 아무것도 바꾸지 않고 확인만 하려면 `-CheckOnly`를 붙인다. Windows가 아니면 JDK와 git을 직접 설치하고 `./gradlew`로 같은 작업을 돌린다.
 - viewer의 기본 설정은 PC 재생 기준선이라 앱 기본 설정과 다르다. 화면 읽는 법과 세션 목록은 [DEVELOPMENT §1.7](docs/DEVELOPMENT.md#17-기기-없이-개발하기-평가-guiviewer-사용법)과 [testdata/README](testdata/README.md)에 있다.
 - 음성 안내는 노면 모델과 말 소리(S10의 TTS로 만든 소리 모음)가 저장소에 없어 PC 재생에서 나지 않는다. 결과 표의 실외 걷기 녹화와 기기 실행 기록도 git 밖이라, 분석 스크립트([tools/analysis](tools/analysis/README.md))가 있어도 저장소만으로 표를 다시 낼 수는 없다.
@@ -181,11 +185,11 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1      # 준
 ### 앱 (ARCore 깊이 지원 Android 기기, 기준 Galaxy S10 5G · Android 12)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Android Studio·SDK·환경 변수
-.\gradlew.bat :app:installDebug                                         # 개발용 빌드 (측정·데모용은 :app:installBench)
+powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Android Studio·SDK
+.\gradlew.bat :app:installDebug                                         # 개발용 빌드
 ```
 
-**HEARSPACE**는 사용자 모드(두 번 탭·길게 누르기), **HEARSPACE Dev**는 녹화·실시간·재생 개발 화면이다. 절차는 [DEVELOPMENT §1](docs/DEVELOPMENT.md#1-실행해-보기-재현)에 있다.
+처리 시간 측정·데모용 빌드는 `:app:installBench`다. **HEARSPACE**는 사용자 모드(두 번 탭·길게 누르기), **HEARSPACE Dev**는 녹화·실시간·재생 개발 화면이다. 절차는 [DEVELOPMENT §1](docs/DEVELOPMENT.md#1-실행해-보기-재현)에 있다.
 
 ## 저장소
 
@@ -194,8 +198,8 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Andro
 | `core/` | 알고리즘 전부(순수 Kotlin): 깊이 처리, 복셀 지도, 추적, 안내 판단, HRTF, 상황·말 규칙, 녹화 재생 | 17,196 · 595 |
 | `app/` | Android 앱: ARCore 입력, 오디오, 노면 모델, TTS, 화면, 녹화 | 6,023 · 22 |
 | `viewer/` | PC 평가 GUI(Kotlin + Swing)와 데모 도구. 알고리즘 없음 | 3,187 · 24 |
-| `tools/` | Python·PowerShell: 분석, 준비 스크립트, 노면 모델 학습, 프로토타입 | 9,605 · 프로토타입 3,473 |
-| `testdata/` | 대표 녹화 65개(경량본)와 정답 주석 | — |
+| `tools/` | Python·PowerShell: 분석, 준비 스크립트, 노면 모델 학습, core로 옮기기 전 프로토타입 4개 | 9,605 · 프로토타입 3,473 |
+| `testdata/` | 대표 녹화 경량본 65개(`arcore.mp4` 제외)와 정답 주석 | — |
 
 줄 수는 2026-12-05 기준, 빈 줄과 시험 코드를 뺀 Kotlin·Python 줄이다. 시험은 `@Test` 수다.
 
@@ -245,10 +249,10 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Andro
 
 ## 팀과 라이선스
 
-| 이름 | GitHub | 맡은 일 |
-|---|---|---|
-| 이지호 | [@2j2h5](https://github.com/2j2h5) | 녹화·세션 형식, core 전 단계(지도·추적·안내·HRTF·상황 판단·말 규칙), 앱과 사용자 모드, 재생·분석 도구와 평가 GUI, 데모 중계·동영상 데모, 명세·결정 기록·보고서 |
-| 박상우 | [@qkrtkddn218](https://github.com/qkrtkddn218) | 추적 확인 조건, 복셀 증거 옵션, 실내 공간 형태 분석기, 가슴 하네스 회전 처리(방향 보정, 근거리 정지, 실측 재생 비교), 실내 대표점 안정화 실험 |
-| 박민서 | [@min64383](https://github.com/min64383) | 공간음향 소리 설계(음향 시험 화면, 접근 위험도 연속음, 거리·방향·높이 분리 음향), TTS 상태 안내와 가상 장애물 TTS 시험, 공간음향 화면, 저장소 관리 |
+| 팀원 | 맡은 일 |
+|---|---|
+| 이지호<br>[@2j2h5](https://github.com/2j2h5) | 녹화·세션 형식, core 전 단계(지도·추적·안내·HRTF·상황 판단·말 규칙), 앱과 사용자 모드, 재생·분석 도구와 평가 GUI, 데모 중계·동영상 데모, 명세·결정 기록·보고서 |
+| 박상우<br>[@qkrtkddn218](https://github.com/qkrtkddn218) | 추적 확인 조건, 복셀 증거 옵션, 실내 공간 형태 분석기, 가슴 하네스 회전 처리(방향 보정, 근거리 정지, 실측 재생 비교), 실내 대표점 안정화 실험 |
+| 박민서<br>[@min64383](https://github.com/min64383) | 공간음향 소리 설계(음향 시험 화면, 접근 위험도 연속음, 거리·방향·높이 분리 음향), TTS 상태 안내와 가상 장애물 TTS 시험, 공간음향 화면, 저장소 관리 |
 
 모든 권리는 팀에 있고, 과목 담당 교수와 조교는 평가를 위해 내려받고 읽고 빌드하고 실행할 수 있다([LICENSE](LICENSE)). SADIE II HRTF, Gradle 래퍼, 빌드할 때 내려받는 라이브러리 같은 제3자 구성 요소는 각자의 라이선스를 따른다([LICENSES](docs/LICENSES.md)).
