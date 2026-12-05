@@ -58,7 +58,7 @@ for lab in (PERSON, VEHICLE):
 OUT.mkdir(parents=True, exist_ok=True)
 Image.fromarray(img).save(OUT / 'foot_contact_labels.png')
 wfc = np.eye(4); wfc[:3, :3] = R; wfc[:3, 3] = CAM
-case = dict(case='foot_contact_synthetic', source='prototypes/python/foot_contact/golden.py',
+case = dict(case='foot_contact_synthetic', source='tools/prototypes/foot_contact/golden.py',
             configOverride=dict(vision=dict(footEdgePx=EDGE, footMinPx=MIN_PX, footMaxDistM=MAX_DIST_M, footSigma0M=SIGMA0, footSigmaPx=SIGMA_PX, footFloorSigmaM=SIGMA_H)),
             input=dict(labelsPng='foot_contact_labels.png', width=W, height=H, K=K, worldFromCamRowMajor=[float(v) for v in wfc.flatten()],
                        floorY=FLOOR_Y, labels=[PERSON, VEHICLE], tCaptureNs=1_000_000_000),

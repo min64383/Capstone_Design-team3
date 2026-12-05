@@ -62,7 +62,7 @@ class TtsBench(
         private const val GAP_MS = 700L
         private const val LEAD_MS = 150L
 
-        /** 상황 말 30개(references/31 표 3: 거리 없는 말 7 + 거리 붙은 말 23)와 상태 말 11개. */
+        /** 상황 말 30개(docs/references/progress/31 표 3: 거리 없는 말 7 + 거리 붙은 말 23)와 상태 말 11개. */
         fun phrases(): List<String> {
             val fixed = listOf("블록 오른쪽", "블록 왼쪽", "블록 오른쪽으로 꺾임", "블록 왼쪽으로 꺾임", "블록 갈림", "올라가는 계단", "차 다가옴")
             val dist = (1..3).map { "블록 위 물체, ${it}미터" } + (2..5).map { "블록 끝, ${it}미터" } +

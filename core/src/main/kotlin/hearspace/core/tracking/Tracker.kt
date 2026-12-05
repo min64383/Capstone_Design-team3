@@ -809,7 +809,7 @@ class Tracker(
     }
 
     /**
-     * 빈 곳 위반 판정 한 원시 장(M57 설계 3.4절, prototypes/python/motion_judge/judge2.py와 같은 규칙): 창(최근 [TrackConfig.freeSpaceWindow]장까지)에
+     * 빈 곳 위반 판정 한 원시 장(M57 설계 3.4절, tools/prototypes/motion_judge/judge2.py와 같은 규칙): 창(최근 [TrackConfig.freeSpaceWindow]장까지)에
      * 넣고, 보류면 null. 라벨 길 = 창 칸 다수 라벨이 움직일 수 있는 라벨이고 S > 문턱, 기하 길 = 나이 ≥ T_수렴에서 S > 문턱이 이어진 장 수 ≥
      * [TrackConfig.freeSpacePersistFrames], 정지 복귀 = S ≤ 문턱이 W장 이어짐. 그 밖은 지금 상태.
      */

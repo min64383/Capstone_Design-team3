@@ -7,7 +7,7 @@ import hearspace.core.types.TrackConfig
 import kotlin.math.floor
 
 /**
- * 빈 곳 위반(M57 설계 3.3절, prototypes/python/motion_judge/free_space.py·stage0.py 이식): 지금 원시 장애물 점을 그 점의 카메라 거리 구간
+ * 빈 곳 위반(M57 설계 3.3절, tools/prototypes/motion_judge/free_space.py·stage0.py 이식): 지금 원시 장애물 점을 그 점의 카메라 거리 구간
  * (`track.freeSpaceZEdgesM`)에 맞춘 시간(`freeSpaceLagFrames` × `freeSpaceFrameS`)만큼 앞의 가장 최근 원시 장에 그 장의 자세로 투영해, 그 화소의
  * 깊이(신뢰도 ≥ `freeSpaceMinConfidence`)가 점의 그 카메라 깊이보다 `freeSpaceMarginM` 넘게 멀면 위반(그때 그 자리는 비어 있었다). 과거 원시 장만 쓴다.
  */

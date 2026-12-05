@@ -14,7 +14,7 @@ data class FootMeas(val tNs: Long, val pW: Vec3, val distM: Float, val sigmaM: F
 
 /**
  * 깊이 밖 사람 거리(M53, IMPROVE_SPEC §13 v0.4.32). 의미 영상의 움직이는 라벨(사람·차량) 화소를 같은 라벨끼리 4-이웃 덩어리로 묶고, 덩어리의 땅 쪽 끝
- * 화소 광선을 바닥면과 만나게 한다(클릭 정답 `truth/ClickTruth.planePoint`와 같은 기하). `prototypes/python/foot_contact/foot.py`의 이식이다.
+ * 화소 광선을 바닥면과 만나게 한다(클릭 정답 `truth/ClickTruth.planePoint`와 같은 기하). `tools/prototypes/foot_contact/foot.py`의 이식이다.
  */
 object FootContact {
 

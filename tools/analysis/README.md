@@ -37,8 +37,8 @@
 | `occupancy.py` | M55 | 칸 관측 기록(`cell_obs.bin.gz`, core `CellTrace`)으로 점유 규칙을 재생 없이 다시 돌린다 |
 | `relay_impact.py` | M67 | 데모 중계(운영 종료) 업로더가 S10 안내에 주는 영향 |
 | `relay_hold.py` | M68 | 데모 중계(운영 종료) 묵힘(`holdMs`) 정하기 |
-| `m69_judge.py`, `m69_repeat.py` | M69 | 점자블록 말 판정(정답 `m69_truth.json` vs 재생 `speech.csv`)과 같은 녹화 반복 실행의 말 일치 |
-| `m71_signals.py` | M71 | 신호등 말 판정(재생 `speech.csv` vs 세션 정답 `annotations/signals.json`) |
+| `m69/m69_judge.py`, `m69/m69_repeat.py` | M69 | 점자블록 말 판정(정답 `m69/m69_truth.json` vs 재생 `speech.csv`)과 같은 녹화 반복 실행의 말 일치 |
+| `m71/m71_signals.py` | M71 | 신호등 말 판정(재생 `speech.csv` vs 세션 정답 `annotations/signals.json`) |
 | `heat_bands.py` | M74 | S10 실행 기록을 배터리 온도 구간으로 묶어 설정 A/B 비교 |
 
 `spaces.json`(M31, M47)은 스크립트가 아니라 녹화 공간과 역할(조정용 T·확인용 H) 규칙이다. 확인용 세션은 판정 마일스톤 전에 재생·viewer·지표를 돌리지 않는다.

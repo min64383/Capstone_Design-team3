@@ -8,14 +8,14 @@
 - `app/`: Android 앱. ARCore·오디오·UI
 - `viewer/`: 평가 GUI(Kotlin + Swing, JDK 내장만). core만 의존, 알고리즘 두지 않음. 기기·SDK 없이 testdata 정답 세션으로 개발
 - `tools/analysis/`: Python. 로그 분석 전용
-- `prototypes/<언어>/<모듈>/`: core 알고리즘 프로토타입(기본 Python). 최종 구현은 Kotlin core로 이식하고 docs/DEVELOPMENT.md §2.8 규칙을 따른다
-- `references/`: 과제 제출 문서(PDF·docx). 구현 참고용이며 명세와 다르면 `docs/MVP_SPEC.md`를 따른다
+- `tools/prototypes/<모듈>/`: core 알고리즘 프로토타입(Python). 최종 구현은 Kotlin core로 이식하고 docs/DEVELOPMENT.md §2.8 규칙을 따른다
+- `docs/references/`: 과제 제출 문서(PDF, 묶음 폴더별, 번호 목록 `docs/references/README.md`). 구현 참고용이며 명세와 다르면 `docs/MVP_SPEC.md`를 따른다
 
 ## 명령 (PowerShell)
 - core 테스트: `./gradlew :core:test`
 - 앱 설치: `./gradlew :app:installDebug` (처리 시간 측정·데모는 디버깅을 끈 `./gradlew :app:installBench`, M61)
 - 평가 GUI: `./gradlew :viewer:run -Psession=<세션ID 또는 그 일부>` (testdata/sessions → data/sessions 순으로 찾음)
-- 데모 중계·S10 데모 설정 줄(`:viewer:relay`·`:viewer:relayReplay`, `tools/relay/*.ps1`)은 2026-12-04 최종 데모 때의 기록이다. 중계 서버는 데모 뒤 운영을 끝냈고, 다시 켜려면 열쇠(`data/relay/server.json`)를 새로 만든다(보기 열쇠가 references/39 발표자료 QR에 들어 있음)
+- 데모 중계·S10 데모 설정 줄(`:viewer:relay`·`:viewer:relayReplay`, `tools/relay/*.ps1`)은 2026-12-04 최종 데모 때의 기록이다. 중계 서버는 데모 뒤 운영을 끝냈고, 다시 켜려면 열쇠(`data/relay/server.json`)를 새로 만든다(보기 열쇠가 docs/references/final/39 발표자료 QR에 들어 있음)
 - 데모 중계 서버: `./gradlew :viewer:relay` (설정 `app/src/bench/assets/relay.json`, 열쇠는 git 밖 `data/relay/server.json`), PC 녹화 재생기: `./gradlew :viewer:relayReplay -Psession=<세션>` (M66)
 - 사운드팩(앱이 낼 수 있는 소리를 앱 설정으로 WAV + index.html): `./gradlew :viewer:soundPack` (결과 git 밖 `data/soundpack/<시각>`, M70)
 - 영상 데모(M73): 장면 `tools/demo/scenes/`(차 = 공개 영상 재현, 신호 = 녹화 세션) → `./gradlew :viewer:videoDemo [-Pscene=<id>]`(WAV·시간표, 신호는 세션 PC 재생 약 70 s) → `python tools/demo/video_demo.py [--scene <id>] [--check]`(구간마다 MP4, 장면의 말이 끝까지 들리는지·미래 장 검사, 결과 git 밖 `data/videodemo/out`)

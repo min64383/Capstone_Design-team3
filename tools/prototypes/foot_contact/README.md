@@ -12,4 +12,4 @@
 | `same_bytes.py` | 두 재생 변형 출력이 바이트 단위로 같은지(회귀) |
 | `summary.py` | 발 접점 나옴 비율, 거리 오차(정답 앞면 = 클릭 − 0.15 m 기준; 정답 바닥·앱 바닥·카메라 높이 W초 중앙값 바닥), 화소 잡음 맞춤, 앱 바닥 변화율·앱 바닥 − floor_rgb. `summary.json` |
 
-실행: `.venv/Scripts/python.exe prototypes/python/foot_contact/foot.py 150159 150300 150338 150439 150457` 뒤 `summary.py`.
+실행: `.venv/Scripts/python.exe tools/prototypes/foot_contact/foot.py 150159 150300 150338 150439 150457` 뒤 `summary.py`.

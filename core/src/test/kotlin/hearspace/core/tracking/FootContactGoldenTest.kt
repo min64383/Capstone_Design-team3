@@ -16,7 +16,7 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * M53 이식 확인(docs/DEVELOPMENT.md §2.8 골든 벡터, 표 9 '이식'): 합성 의미 영상에서 Kotlin [FootContact]가 `prototypes/python/foot_contact/golden.py`(foot.py)와
+ * M53 이식 확인(docs/DEVELOPMENT.md §2.8 골든 벡터, 표 9 '이식'): 합성 의미 영상에서 Kotlin [FootContact]가 `tools/prototypes/foot_contact/golden.py`(foot.py)와
  * 같은 발 접점을 내는지. 덩어리 다섯 중 버릴 넷(작은 덩어리, 땅 쪽 변·옆 변에 닿음, 8 m 밖)을 버리고 남은 셋의 월드 점·거리·σ를 비교한다.
  */
 class FootContactGoldenTest {
