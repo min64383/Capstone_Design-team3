@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!--
+  README "어떻게 동작하나"의 흐름 그림(M80). 이름표만 쓰고 설명 문장은 넣지 않는다. PNG 만들기(저장소 루트, Git Bash):
+    "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --disable-gpu --hide-scrollbars \
+      --force-device-scale-factor=1 --window-size=1600,760 \
+      --screenshot="$(pwd -W)/docs/images/flow.png" "file:///$(pwd -W)/tools/poster/flow.html"
+  img/: 녹화 20261003_130815_S01 5.4 s 무렵의 카메라 영상(rgb/000162.jpg를 세로로 돌림), 같은 때의 깊이 영상
+  (depth/000162.png, 1.0 m 빨강 → 3.6 m 보라), 평가 GUI의 위에서 본 지도(정답 상자를 뺀 사본으로 5.59 s),
+  녹화 20261125_135838_S01 재생 화면의 점자블록 부분(사람이 없는 아래쪽만).
+  경로 빈도는 앱 구조(느린 경로는 깊이 영상마다, 빠른 경로는 오디오 5.3 ms마다, 상황 경로는 초당 5번)에서 온다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HEARSPACE 동작 흐름</title>
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1600px; height: 760px; overflow: hidden; background: #121212; }
+  body { position: relative; font-family: "Malgun Gothic", sans-serif; color: #f2f2f2; }
+  .abs { position: absolute; }
+  .photo { position: absolute; border-radius: 10px; overflow: hidden; border: 2px solid #3a3a3a; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lbl { position: absolute; font-size: 24px; text-align: center; transform: translateX(-50%); white-space: nowrap; }
+  .head { position: absolute; font-size: 22px; color: #9e9e9e; }
+  .head b { font-size: 24px; margin-right: 10px; }
+  .bubble { position: absolute; left: 950px; width: 250px; height: 46px; border-radius: 23px; background: #60b97a;
+            color: #121212; font-size: 22px; font-weight: 700; display: grid; place-items: center; }
+  .box { position: absolute; border-radius: 14px; border: 3px solid #60b97a; display: grid; place-items: center; text-align: center; }
+  svg.lines { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+  <svg class="lines" width="1600" height="760" viewBox="0 0 1600 760">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#9e9e9e"/></marker>
+    </defs>
+    <g fill="none" stroke="#9e9e9e" stroke-width="3" marker-end="url(#a)">
+      <!-- 폰 → 세 경로 -->
+      <path d="M172 320 C 210 320, 210 206, 246 206"/>
+      <path d="M172 470 C 210 470, 210 605, 246 605"/>
+      <!-- 장애물 경로 -->
+      <path d="M478 206 L 518 206"/>
+      <path d="M697 206 L 737 206"/>
+      <path d="M902 206 L 1010 206"/>
+      <!-- 상황 경로 -->
+      <path d="M594 605 L 640 605"/>
+      <path d="M884 605 L 940 605"/>
+      <!-- 이어폰으로 -->
+      <path d="M1166 206 C 1300 206, 1370 300, 1384 330"/>
+      <path d="M1206 605 C 1300 605, 1380 540, 1408 486"/>
+    </g>
+    <!-- 몸의 방향 경로 -->
+    <path d="M172 430 L 1088 430 L 1088 290" fill="none" stroke="#f8ca68" stroke-width="3" stroke-dasharray="10 7" marker-end="url(#a)"/>
+
+    <!-- 폰 -->
+    <rect x="92" y="300" width="80" height="190" rx="14" fill="#40afe6"/>
+    <rect x="102" y="312" width="60" height="150" rx="6" fill="#1a3a4d"/>
+    <circle cx="132" cy="476" r="6" fill="#1a3a4d"/>
+
+    <!-- 방향 소리 -->
+    <circle cx="1088" cy="206" r="76" fill="#40afe6"/>
+    <path d="M1048 188 h18 l26 -22 v80 l-26 -22 h-18 z" fill="#121212"/>
+    <g fill="none" stroke="#121212" stroke-width="6" stroke-linecap="round">
+      <path d="M1106 186 a 26 26 0 0 1 0 40"/><path d="M1118 172 a 44 44 0 0 1 0 68"/>
+    </g>
+
+    <!-- 이어폰 -->
+    <g transform="translate(1420 405)">
+      <path d="M-62 10 v-18 a 62 62 0 0 1 124 0 v18" fill="none" stroke="#e0e0e0" stroke-width="10" stroke-linecap="round"/>
+      <rect x="-78" y="0" width="34" height="64" rx="12" fill="#e0e0e0"/>
+      <rect x="44" y="0" width="34" height="64" rx="12" fill="#e0e0e0"/>
+    </g>
+  </svg>
+
+  <div class="head" style="left:250px; top:18px"><b style="color:#40afe6">장애물</b>깊이 영상마다</div>
+  <div class="photo" style="left:250px; top:56px; width:226px; height:300px"><img src="img/carrier-rgb.jpg" alt=""></div>
+  <div class="photo" style="left:520px; top:56px; width:175px; height:300px"><img src="img/carrier-depth.png" alt="" style="image-rendering:pixelated"></div>
+  <div class="photo" style="left:739px; top:56px; width:162px; height:300px"><img src="img/carrier-top.png" alt=""></div>
+  <div class="lbl" style="left:363px; top:368px">카메라 영상</div>
+  <div class="lbl" style="left:607px; top:368px">깊이 영상</div>
+  <div class="lbl" style="left:820px; top:368px">5 cm 복셀 지도</div>
+  <div class="lbl" style="left:1088px; top:84px">방향 소리</div>
+
+  <div class="lbl" style="left:640px; top:440px; color:#f8ca68; font-size:22px">몸의 방향 · 5.3 ms마다</div>
+
+  <div class="head" style="left:250px; top:478px"><b style="color:#60b97a">상황</b>초당 5번</div>
+  <div class="photo" style="left:250px; top:516px; width:342px; height:176px"><img src="img/block.jpg" alt=""></div>
+  <div class="lbl" style="left:421px; top:702px">카메라 영상</div>
+  <div class="box" style="left:642px; top:550px; width:240px; height:110px">
+    <div><div style="font-size:26px; font-weight:700">노면 분할</div><div style="font-size:21px; color:#bdbdbd; margin-top:4px">블록 · 계단 · 차</div></div>
+  </div>
+  <div class="bubble" style="top:530px">블록 갈림</div>
+  <div class="bubble" style="top:582px">내려가는 계단, 2미터</div>
+  <div class="bubble" style="top:634px">차 다가옴</div>
+  <div class="lbl" style="left:1075px; top:702px">짧은 말</div>
+
+  <div class="lbl" style="left:132px; top:506px">가슴의 폰</div>
+  <div class="lbl" style="left:1420px; top:262px">이어폰</div>
+</body>
+</html>
