@@ -1,7 +1,7 @@
 # HEARSPACE 개발 안내
 
 > 앱 빌드와 녹화, 기기 없이 평가 GUI로 녹화를 다시 돌려 보는 절차, 개발 규칙이다. 개발은 2026-12-04 최종 데모로 끝났고, 만든 것과 결과는 [README](../README.md)에 있다.
-> 지난 기록이 가리키는 옛 README §3·§4·§5·§7은 이 문서의 §1·§2·§3·§4다(예: 옛 §4.8 → §2.8).
+> 지난 기록의 옛 README §3·§4·§5·§7은 이 문서의 §1·§2·§3·§4다(예: 옛 §4.8 → §2.8).
 
 ## 1. 실행해 보기 (재현)
 
@@ -64,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1          
 
 1. **개발자 옵션:** `설정` → `휴대전화 정보` → `소프트웨어 정보` → `빌드번호`를 7번 연속 누르고 PIN을 넣는다. `설정` 맨 아래에 `개발자 옵션`이 생긴다.
 2. **USB 디버깅:** `개발자 옵션` → `USB 디버깅`을 켠다. 같은 화면의 `화면 켜짐 상태 유지`도 켜 두면 연결 작업이 편하다.
-3. **ARCore:** Play 스토어에서 [Google Play 서비스(AR)](https://play.google.com/store/apps/details?id=com.google.ar.core)(`com.google.ar.core`)를 설치하거나 업데이트한다. 하지 않아도 앱 첫 실행과 `check-device.ps1`이 설치 화면으로 안내한다. S10 5G는 [ARCore 지원 기기 목록](https://developers.google.com/ar/devices)에 Depth API 지원으로 올라 있다.
+3. **ARCore:** Play 스토어에서 [Google Play 서비스(AR)](https://play.google.com/store/apps/details?id=com.google.ar.core)(`com.google.ar.core`)를 설치하거나 업데이트한다. S10 5G는 [ARCore 지원 기기 목록](https://developers.google.com/ar/devices)에 Depth API 지원으로 올라 있다.
 4. **녹화 전:** 여유 공간 5 GB 이상, 배터리 충분히(10분 녹화는 발열과 배터리 소모가 크다), 렌즈 청소, 케이스가 카메라를 가리지 않는지 본다.
 
 ### 1.3 기기 연결과 앱 설치
@@ -79,7 +79,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\check-device.ps1 -Launch   
 adb logcat -s HEARSPACE                                                          # 앱 로그(GL 스레드 구간별 'gl timing' 포함)
 ```
 
-처리 시간을 재거나 데모할 때는 디버깅을 끈 bench 빌드를 쓴다. 디버그 빌드는 ART의 해석 실행이 많아 느린 경로 처리 시간의 중앙값이 bench의 2.1~2.6배다. bench는 디버그 서명이라 디버그 빌드 위에 덮어 깔리고 개발 도구도 그대로 쓴다.
+처리 시간을 재거나 데모할 때는 디버깅을 끈 bench 빌드를 쓴다. 디버그 빌드는 느린 경로 처리 시간의 중앙값이 bench의 2.1~2.6배다. bench는 디버그 서명이라 디버그 빌드 위에 덮어 깔리고 개발 도구도 그대로 쓴다. 노면 분할 모델은 저장소에 없어서, 직접 빌드한 앱은 점자블록·계단 말을 내지 않는다([§4.2](#42-저장소-밖-git-제외)).
 
 <details>
 <summary>check-device.ps1이 확인하는 것, 직접 설치</summary>
@@ -134,11 +134,11 @@ adb logcat -s HEARSPACE                                                         
 
 ### 1.6 녹화 세션을 PC로 가져와 분석하기
 
-가져온 세션은 `data/sessions/<세션ID>/`에 둔다(`data/`는 git 밖, [§3.4](#34-올리면-안-되는-것-gitignore)). 기기 없는 사람도 같은 입력으로 `core`를 돌리도록 대표 세션 경량본(`arcore.mp4` 제외)을 [`testdata/sessions/`](../testdata/README.md)에 올렸고, 더하는 법도 거기 있다.
+가져온 세션은 `data/sessions/<세션ID>/`에 둔다(`data/`는 git 밖, [§3.4](#34-올리면-안-되는-것-gitignore)). 대표 세션 경량본(`arcore.mp4` 제외)은 [`testdata/sessions/`](../testdata/README.md)에 있고, 더하는 법도 거기 있다.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\setup\pull-sessions.ps1                       # 기기의 세션 목록
-powershell -ExecutionPolicy Bypass -File tools\setup\pull-sessions.ps1 -Latest 1 -Analyze    # 가장 최근 1개를 가져와 분석
+powershell -ExecutionPolicy Bypass -File tools\setup\pull-sessions.ps1 -Latest 1 -Analyze    # 가장 최근 1개를 가져와 기기 사양 확인
 powershell -ExecutionPolicy Bypass -File tools\setup\pull-sessions.ps1 -Id 20260926_050843_S01 -Analyze
 powershell -ExecutionPolicy Bypass -File tools\setup\pull-sessions.ps1 -All                  # 아직 안 가져온 것 전부
 ```
@@ -172,14 +172,14 @@ adb pull /storage/emulated/0/Android/data/hearspace.app/files/sessions/<세션ID
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1   # 확인 + 설치 + 환경 변수 + 검증(한 번)
-./gradlew :viewer:run -Psession=20261003_130815_S01                       # 세션 ID로 바로 열기
-./gradlew :viewer:run -Psession=130815                                    # ID 일부(한 세션에만 맞으면)
-./gradlew :viewer:run                                                     # 창의 [세션 열기] 목록에서 고르기
+.\gradlew.bat :viewer:run -Psession=20261003_130815_S01                       # 세션 ID로 바로 열기
+.\gradlew.bat :viewer:run -Psession=130815                                    # ID 일부(한 세션에만 맞으면)
+.\gradlew.bat :viewer:run                                                     # 창의 [세션 열기] 목록에서 고르기
 ```
 
-- `setup-viewer.ps1`의 옵션은 `-CheckOnly`(확인만), `-WithPython`(분석용 `.venv`도), `-SkipTest`(마지막 검증 생략)다. 처음 검증은 내려받기로 몇 분 걸린다.
+- `setup-viewer.ps1`의 옵션은 `-CheckOnly`(확인만), `-WithPython`(분석용 `.venv`도), `-SkipTest`(마지막 검증 생략)다. 처음 검증은 내려받기로 몇 분 걸리고, `JAVA_HOME`을 새로 정했다면 새 창에서 실행한다.
 - `-Psession`은 ID, ID 일부, 저장소 기준 상대경로를 받고 `testdata/sessions` → `data/sessions` 순으로 찾는다(같은 ID면 git 쪽). 처음 볼 세션은 README [직접 해 보기](../README.md#직접-해-보기)에 있다.
-- 창이 뜨면 바로 재실행하고, 아래 상태 줄에 걸린 시간·세션·장면·정답 수·설정 해시가 나온다. 세션 ID 끝은 모두 `_S01`이지만 실제 장면은 상태 줄의 장면(정답 파일의 `"scene"`)이다.
+- 창이 뜨면 바로 재실행하고, 아래 상태 줄에 걸린 시간·세션·장면·정답 수·설정 해시가 나온다.
 
 <img src="images/viewer.png" alt="평가 GUI" width="640">
 
@@ -206,14 +206,14 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1   # 확인
 #### 알고리즘을 고칠 때의 흐름
 
 1. `core/`의 Kotlin을 고친다(알고리즘은 core에만, viewer는 화면만).
-2. `./gradlew :core:test`(합성 장면 시험이 합격 기준).
+2. `.\gradlew.bat :core:test`(합성 장면 시험이 합격 기준).
 3. GUI를 닫고 다시 실행해 듣는다. [재실행]은 설정만 다시 읽는다.
 4. 숫자로 비교하려면 `tools/analysis`의 `sweep.py`·`report.py --group`([사용법](../tools/analysis/README.md)).
 
 <details>
 <summary>설정 바꿔 다시 돌리기, 평가 남기기</summary>
 
-**설정 바꿔 다시 돌리기(설정 탭).** 기준 설정(`default.json` + 음향 덮어쓰기 `risk-continuous.override.json`)에 덮어쓸 부분만 JSON으로 적고 [재실행]을 누른다. 보던 시각이 유지돼 같은 장면을 바로 비교한다. 여러 항목은 한 객체에 같이 쓴다.
+**설정 바꿔 다시 돌리기(설정 탭).** 기준 설정(`default.json` + 음향 덮어쓰기 `risk-continuous.override.json`)에 덮어쓸 부분만 JSON으로 적고 [재실행]을 누른다. 보던 시각이 유지돼 같은 장면을 바로 비교한다. 아래는 한 줄씩 따로 쓰는 예이고, 여러 항목은 한 객체에 같이 쓴다.
 
 ```json
 { "map": { "voxelSizeM": 0.075 } }
@@ -244,7 +244,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1   # 확인
 | 정답 세션·HRTF·기본 설정 | `testdata/sessions`, `app/src/main/assets/hrtf`, `config/default.json`이 있는지(모두 git에 있음) |
 | 소리 장치 | 정상 소리 장치가 있는지(헤드폰을 기본 출력으로 두는 것은 직접) |
 | Python(`-WithPython`) | uv, Python 3.11, `.venv`, `tools/analysis/requirements.txt`(§1.1과 같은 동작) |
-| 검증 | `./gradlew :viewer:test`: core·viewer를 빌드하고 정답 세션을 재생·렌더해 본다(인터넷 필요) |
+| 검증 | `.\gradlew.bat :viewer:test`: core·viewer를 빌드하고 정답 세션을 재생·렌더해 본다(인터넷 필요) |
 
 - 이 스크립트가 바꾼 `JAVA_HOME`은 백업 파일의 값을 보고 직접 되돌린다(`setup-windows.ps1 -RemoveEnv`는 Android Studio JBR을 가리키는 값만 되돌린다). 설치할 때 winget 패키지·원본 약관(Git, Temurin JDK, uv)에 사용자를 대신해 동의한다. 원하지 않으면 `-CheckOnly`로 확인만 하고 직접 설치한다.
 - Android SDK는 필요 없다(`:app`만 SDK가 필요하고, `:core`·`:viewer`는 SDK 없는 PC에서 시험으로 확인했다). Windows가 아니면 JDK 17 이상과 git을 직접 설치하고 `JAVA_HOME`을 정한 뒤 실행 명령으로 넘어간다.
@@ -258,7 +258,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1   # 확인
 5. 상황 장면이면 [상황]·[정답 행동]을 골라 [고른 물체에 상황 적용]. 보도 걷기는 먼저 재생 결과를 보지 않고 [더한 단계] `blind`로 다 누른 뒤, 기준선 경고를 보며 빠진 것을 `review`로 더한다.
 6. 바꿀 때마다 `annotations/events.json`에 저장된다. 채점은 `python event_eval.py <세션> <재생 폴더>`([사용법](../tools/analysis/README.md)).
 
-**등장·소실 효과음.** `./gradlew :viewer:run -Psession=20261003_130815_S01 -PobjectCues=true`로 켜고, 화면의 **등장·소실 효과음** 체크로 비교해 듣는다. 설정과 WAV·이벤트 CSV 저장은 [안내서](guides/VIEWER_OBJECT_CUES.md)에 있다.
+**등장·소실 효과음.** `.\gradlew.bat :viewer:run -Psession=20261003_130815_S01 -PobjectCues=true`로 켜고, 화면의 **등장·소실 효과음** 체크로 비교해 듣는다. 설정과 WAV·이벤트 CSV 저장은 [안내서](guides/VIEWER_OBJECT_CUES.md)에 있다.
 
 **문제가 생기면**
 
@@ -482,7 +482,7 @@ M1~M11과 M13은 완료 기준 충족과 팀 확인 뒤 `main`에 주석 태그(
 
 | 산출물 | 만드는 법 | 보관 |
 |---|---|---|
-| 디버그 APK | `./gradlew :app:assembleDebug` → `app/build/outputs/apk/debug/` | 올리지 않았다(GitHub Release 없음) |
+| 디버그 APK | `.\gradlew.bat :app:assembleDebug` → `app/build/outputs/apk/debug/` | 올리지 않았다(GitHub Release 없음) |
 | 녹화 세션 | 앱 녹화 → `adb pull` → `data/sessions/<세션ID>/` | git 밖. 대표 세션 경량본 65개만 `testdata/sessions/` |
 | 정답 주석 | `data/sessions/<세션ID>/annotations/obstacles.json` | 세션과 함께 |
 | 실행 로그·지표 | `run_log/`, `metrics.json` | 세션과 함께 |
