@@ -18,7 +18,7 @@ object AppConfig {
     private const val HARNESS_OVERRIDE_ASSET = "config/harness.override.json"
     /** 앱에서만 상황 판단(M50 보행상황 말)을 켠다(M65). PC 재생 기준선(default.json)은 꺼진 채. 노면 모델 파일이 없으면 노면 말은 나지 않는다. 보행 신호 판단(M71)은 판정을 넘었지만 앱에서는 꺼 둔다(사용자 결정 2026-11-24). 블록 말은 새 방식(팔 세기 ARMS + 노면 입력 480×384, M69, 사용자 결정 2026-11-25). */
     private const val SITUATION_OVERRIDE_ASSET = "config/situation.override.json"
-    /** 데모·앱 기본 안내 = 조합 C(뷰어 변형 44 + ARCore 의미 모드, M51 사용자 결정 2026-11-22). PC 재생 기준선(default.json)은 그대로. */
+    /** 데모·앱 기본 안내 = 조합 C(뷰어 변형 44 + ARCore 의미 모드, M51 사용자 결정 2026-11-22; 같은 날 신뢰도 무게를 뺀 판, 뷰어 변형 50·51). PC 재생 기준선(default.json)은 그대로. */
     private const val COMBO_OVERRIDE_ASSET = "config/semantic-combo.override.json"
     /** `/sdcard/Android/data/<패키지>/files/config.override.json`. */
     const val DEVICE_OVERRIDE_FILE = "config.override.json"
