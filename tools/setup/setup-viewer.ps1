@@ -111,9 +111,9 @@ if ($jdk) {
         Add-Result 'JAVA_HOME' '변경 필요' "현재 '$user' → '$($jdk.Dir)'"
     } else {
         if (Set-ManagedVar 'JAVA_HOME' $jdk.Dir) { Send-EnvChanged }
-        Add-Result 'JAVA_HOME' '설정함' "$($jdk.Dir) (새 터미널부터 적용, 이 창은 반영됨)"
+        Add-Result 'JAVA_HOME' '설정함' "$($jdk.Dir) (새 PowerShell 창부터 적용)"
     }
-    $env:JAVA_HOME = $jdk.Dir   # 아래 검증과 이 창의 gradlew가 쓰도록
+    $env:JAVA_HOME = $jdk.Dir   # 아래 검증(:viewer:test)이 쓰도록. powershell -File로 따로 뜬 프로세스라 부른 창에는 남지 않는다
 } else {
     Add-Result 'JAVA_HOME' '건너뜀' 'JDK가 없음'
 }
@@ -180,4 +180,7 @@ if ($bad.Count) {
     else { Write-Host '준비되지 않은 항목이 있다. 위 표를 확인하라.' -ForegroundColor Yellow }
     exit 1
 }
-Write-Host "viewer 준비 완료. 실행:`n  .\gradlew.bat :viewer:run -Psession=20261003_130815_S01" -ForegroundColor Green
+# JDK를 새로 깔았거나 JAVA_HOME을 새로 정했다면, 그 값은 새 창부터 보인다
+$newWindow = @($results | Where-Object { $_.항목 -in @('JDK', 'JAVA_HOME') -and $_.상태 -in @('설치함', '설정함') }).Count -gt 0
+$how = if ($newWindow) { '새 PowerShell 창을 열고 저장소 루트에서 실행' } else { '실행' }
+Write-Host "viewer 준비 완료. ${how}:`n  .\gradlew.bat :viewer:run -Psession=20261003_130815_S01" -ForegroundColor Green

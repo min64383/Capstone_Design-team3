@@ -280,7 +280,7 @@ if ($CheckOnly) {
     if ($changed) {
         Send-EnvChanged
         Update-SessionPath
-        Add-Result '환경 변수' '설정함' '새 터미널부터 적용 (이 창은 이미 반영됨)'
+        Add-Result '환경 변수' '설정함' '새 PowerShell 창부터 적용'
     } else {
         Add-Result '환경 변수' 'OK' ''
     }
