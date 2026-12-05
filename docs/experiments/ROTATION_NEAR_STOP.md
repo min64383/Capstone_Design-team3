@@ -1,6 +1,6 @@
 # 회전 중 첫 STOP 지연 개선 실험
 
-2026-11-07. `fix/rotation-near-stop`, 기준 `fix/chest-mount-calibration`의 `46ec77cb5c1c4cde39eccc93c5cb1b5d8d182ddf` (PR #98). main 직접 변경 없음.
+2026-11-07. `fix/rotation-near-stop`(2026-11-10 PR #99로 main에 병합됨), 기준 `fix/chest-mount-calibration`의 `46ec77cb5c1c4cde39eccc93c5cb1b5d8d182ddf` (PR #98).
 
 > 2026-11-22 M51 다시 실행: main에 들어간 지금 코드(폭 여유 `confirmMinLateralSpanM` 0.079 m 포함, PR #99 마지막 커밋)로 같은 186조건을 다시 돌렸다. 바뀐 값은 회전 중 근거리 STOP 표본 53/72 → 55/72 하나이고, 회전 직후·이후 비율, 첫 STOP 지연, ±90·−180° 사례, 대상 STOP ID 수, 대조 STOP 0회는 같다. 이 실험은 결과 전달을 가상 10 ms로 두므로 실제 기기의 정보 나이(ARCore 프레임 지연 약 170 ms)와 `maxAgeMs` 150 ms의 관계에는 답하지 않는다. 근거리 STOP은 기본 꺼짐 그대로다(M51 결정).
 
@@ -76,15 +76,15 @@ explorer .\core\build\near-stop-run1
 
 `cases.csv`는 지표, `trace.csv`는 프레임별 상태·임시 명령 수, `stage_timing.csv`는 PC의 실제 단계 처리시간이다. 정적 참조: [rotation_near_stop_cases.csv](rotation_near_stop_cases.csv). 원래 CSV 열 뒤에 anyStopTicks·hasTarget·roomHalfWidthM·targetStopIds를 추가했으며 예전 공통 열 값으로 OFF 회귀를 비교한다.
 
-기기에서는 **이 코드로 빌드한 앱**과 하네스 보정 설정이 필요하다. 기존 기기 override를 백업하고 근거리 실험 JSON의 policy 객체를 기존 하네스 설정에 깊게 병합한 파일을 별도 이름으로 만든 뒤 검증/적용한다. 근거리 JSON만 기기로 보내면 하네스 치수가 없으므로 거부된다. 기존 파일을 무조건 교체하거나 main 기본값을 켜지 않는다. 기기 설치·실제 치수 적용·청취·회전 촬영은 아직 하지 않았다.
+기기에서는 **이 코드로 빌드한 앱**과 하네스 보정 설정이 필요하다. 기존 기기 override를 백업하고 근거리 실험 JSON의 policy 객체를 기존 하네스 설정에 깊게 병합한 파일을 별도 이름으로 만든 뒤 검증/적용한다. 작성 당시에는 근거리 JSON만 기기로 보내면 하네스 치수가 없어 거부됐다. 지금 앱은 `app/src/main/assets/config/harness.override.json`이 `heading.chestMount`를 켜므로(2026-11-22) 근거리 JSON만 보내도 받아들인다. 기존 파일을 무조건 교체하거나 main 기본값을 켜지 않는다. 기기 설치·실제 치수 적용·청취·회전 촬영은 아직 하지 않았다.
 
 ## 검증 기록
 
-- 레포와 같은 Kotlin 2.4.20 CLI로 core production/전체 테스트 컴파일, 기존 선언 버전 JUnit 6.1.3과 Gradle과 같은 설정·HRIR·출력 경로로 core **404/404 통과**(새 합성 테스트 9개 포함). 단일 장 면, 반복 깊이, 역행 시각, 긴 관측 공백, 바닥/측면/원거리/중복 화소/점 잡음, 성숙 track 중복, 정보 만료·현재 ROI, 기존 STOP 우선, 설정 거부를 확인했다.
-- 2026-11-22 M51 다시 실행(한 번): cases SHA-256 `b4fa8a407c615e650c6ead418d9b463b65e95c359f584949fb37ed66f7193052`, trace SHA-256 `f4da13853360f103286232fcad19f0e35b112b565841da7060721916d36086ad`. 정적 참조 CSV를 이 판으로 바꿨다. 기본 회전의 방식당 2,296프레임에서 SlowPath(지도 + 군집 + 추적·근거리) p95는 가슴 보정만 0.972 ms / NearStop 포함 1.981 ms, 추적·근거리 단계 p95는 0.004 / 0.753 ms였다(다른 재생이 동시에 돈 PC 측정, 11-07 판과 PC 조건이 달라 직접 견주지 않는다).
-- 11-07 판: 186조건·558구간을 독립 JVM에서 두 번 실행. cases.csv/trace.csv가 각각 바이트 단위로 같았다. cases SHA-256 `bc82ccffd8097b617d0587ad0e4bcdf9002502fc798e152d233fa8abde195fad`, trace SHA-256 `5e692ecd4c9c9866669d121166316f89cd7bdc73c17650787e833cc5bdef75b7`.
+- 작성 당시(11-07) Gradle을 받을 수 없는 환경이라 Kotlin CLI와 JUnit으로 core 테스트를 직접 돌렸다(404/404, 새 `NearStopTest` 9개 포함). 지금은 `NearStopTest`를 포함한 `:core:test`가 CI(`.github/workflows/ci.yml`)에서 돈다.
+- 2026-11-22 M51 다시 실행(한 번): 정적 참조 CSV를 이 판으로 바꿨다. 기본 회전의 방식당 2,296프레임에서 SlowPath(지도 + 군집 + 추적·근거리) p95는 가슴 보정만 0.972 ms / NearStop 포함 1.981 ms, 추적·근거리 단계 p95는 0.004 / 0.753 ms였다(다른 재생이 동시에 돈 PC 측정, 11-07 판과 PC 조건이 달라 직접 견주지 않는다).
+- 11-07 판: 186조건·558구간을 독립 JVM에서 두 번 실행. cases.csv/trace.csv가 각각 바이트 단위로 같았다.
 - OFF의 기존 112조건 모든 기존 CSV 열이 PR #98 결과와 같았다. 558개 조건/구간 행의 고유성, 대조에서 STOP 0회도 CSV로 교차 확인했다.
 - 두 번째 실행은 비결정적인 실제 시계 데이터를 별도 stage_timing.csv에 기록했다. 기본 회전의 같은 방식당 2,296프레임에서 SlowPath 전체 p95는 가슴 보정만 4.643ms / NearStop 포함 4.877ms, 추적+근거리 단계 p95는 0.006 / 0.853ms였다. 다른 회귀 테스트가 동시에 실행된 PC 측정이며 두 p95의 차이를 순수한 추가 비용으로 해석하지 않는다. 기기 처리 시간이나 실제 소리 지연은 측정하지 않았다.
-- `git diff --check` 통과. 이 환경의 Gradle은 9.8 배포판 다운로드에서 Network is unreachable로 실패했다. Android 앱 빌드·실기 설치·청취·실제 촬영 오탐 평가는 미완료다. Viewer 전체 시험은 이번 단계에서 다시 실행하지 않았다(PR #98에 기록한 기존 Linux 경로 실패가 남아 있음).
+- Android 앱 빌드·실기 설치·청취·실제 촬영 오탐 평가는 이 문서 작성 때 하지 않았다.
 
 실제 촬영본의 비교 절차와 임시 하네스 설정은 [회전 A/B 재생](ROTATION_REAL_AB.md)을 참고한다.

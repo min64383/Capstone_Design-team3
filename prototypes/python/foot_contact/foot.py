@@ -5,7 +5,7 @@ from collections import deque
 from pathlib import Path
 import numpy as np
 
-ROOT = Path('C:/Users/chawu/dev/coursework/capstone')
+ROOT = Path(__file__).resolve().parents[3]  # 저장소 루트
 OUT = ROOT / 'data/sweeps/m53/design'
 PERSON = 10
 EDGE = 2  # 영상 끝 몇 px 안에 닿은 마스크는 발이 잘렸다고 봄(vision.footEdgePx)

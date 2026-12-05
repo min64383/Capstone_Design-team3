@@ -15,7 +15,7 @@
 - missed 상태에서는 오래된 위치를 `Obstacle`로 출력하지 않음
 - 매칭 방식은 기존의 CENTROID 거리 + `matchRadiusM` 유지
 
-기본값:
+기본값(2026-09-30 당시. 2026-10-08부터는 `track.matchByOverlap`도 기본 true, IMPROVE_SPEC v0.3.14):
 
 ```json
 "track": {
@@ -67,7 +67,7 @@
 
 기본값 `0` / `0.3`(= `matchRadiusM`) / `2`(= `minConfirmObservations`)는 끈 것과 같다. 오프라인 재생 10세션에서 `obstacles.csv`·`guidance.csv`·`cluster_debug.csv`가 main과 바이트 단위로 같았다.
 
-### 오프라인 재생 비교 (`sweeps/track_confirm.json`, 정답 있는 10세션)
+### 오프라인 재생 비교 (`tools/analysis/sweeps/track_confirm.json`, 정답 있는 10세션)
 
 `pr30_all` = PR 값(`minConfirmObservations` 3, `suspiciousConfirmObservations` 4, `minConfirmConfidence` 0.15, `maxConfirmCentroidJumpM` 0.2).
 

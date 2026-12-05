@@ -264,7 +264,7 @@ HITS 지도에서 깊이 한 장의 표를 min(1, (2 m / 거리)²)로 센다. �
 | 바닥 아래 먼 후보 제외 | S07·S03 STOP 누락, 바닥 위로 쏠림 | 제거 |
 | 프레임 단위 검사 | 동기였던 E03 어긋남이 회전이 아니라 반사로 밝혀짐 | 하지 않음 |
 
-viewer 정성 평가 후보 조합: 앞단 + 바닥 0.8 + 거리 가중 표(`data/viewer/variants/m13_5_candidate.json`).
+viewer 정성 평가 후보 조합: 앞단 + 바닥 0.8 + 거리 가중 표(`data/viewer/variants/m13_5_candidate.json`, 저장소 밖. 같은 설정이 `tools/analysis/sweeps/m13_5.json`의 `frontend_floor0.8_hitweight` 변형이다).
 
 ## 7. 군집 C2: 벽 칸과 나머지를 따로 묶기 (2026-10-08)
 

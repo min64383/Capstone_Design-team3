@@ -1,6 +1,6 @@
 # 회전 원인 합성 실험
 
-2026-11-07. 기준 main `70ab2b9aa3b3ff40c07b32c5b94226bddf736169`. 브랜치 `experiment/rotation-cause-bench`.
+2026-11-07. 기준 main `70ab2b9aa3b3ff40c07b32c5b94226bddf736169`. 브랜치 `experiment/rotation-cause-bench`(2026-11-10 PR #97로 main에 병합됨).
 
 ## 결론
 
@@ -81,7 +81,7 @@ PERFECT_ANCHOR는 실제 ARCore 앵커를 구현한 것이 아니다. 넣은 좌
 
 전체 결과: [rotation_experiment_cases.csv](rotation_experiment_cases.csv). 앱·core production 소스와 기본 JSON 변경은 없다. 추가한 것은 테스트 소스의 실행기, 이를 실행하는 Gradle 작업, 결과와 설명이다.
 
-이 환경에서는 Gradle 9.8 배포판 다운로드가 Network is unreachable로 실패했다. 레포 버전과 같은 Kotlin 2.4.20 CLI로 기존 core production 소스를 컴파일한 클래스에 합성 생성기와 실험 실행기를 함께 컴파일하고 실행했다. 전체 JUnit·Android 빌드는 수행하지 않았다. 실행기의 조건 수·가슴 고정 방향 일치·손목 회전 반례 검사와 CSV 행 수·비율 범위를 확인한다. 독립 JVM에서 전체 374조건을 한 번 더 실행했고 두 CSV가 바이트 단위로 같았다. SHA-256은 `57d41c9836a68e62c2c0a743c030fb3d73a7946148907f2fba93d988b30cec6a`다. 이는 합성 실행의 재현성 확인이며 과거 실측 재생 로그 문제의 해결을 뜻하지 않는다. CSV의 WORLD_CORRECTION 행에서 offsetM은 주입한 월드 이동 크기이며, 다른 행에서는 머리 앞 카메라 오프셋이다.
+작성 당시 Gradle을 받을 수 없는 환경이라 Kotlin CLI로 컴파일해 실행했다(조건 수·가슴 고정 방향 일치·손목 회전 반례 검사, CSV 행 수·비율 범위). 독립 JVM에서 374조건을 다시 실행해 두 CSV가 바이트 단위로 같았다. 이는 합성 실행의 재현성 확인이며 과거 실측 재생 로그 문제의 해결을 뜻하지 않는다. 실행기는 테스트 소스라 CI의 `:core:test`에서 컴파일되지만, 실행은 위 명령으로 따로 한다. CSV의 WORLD_CORRECTION 행에서 offsetM은 주입한 월드 이동 크기이며, 다른 행에서는 머리 앞 카메라 오프셋이다.
 
 ## 구현 우선순위
 
