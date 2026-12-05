@@ -1,6 +1,6 @@
 <img src="docs/images/poster.png" alt="HEARSPACE: 흰지팡이와 함께, 폰 하나로 앞을 듣는 시각장애인 보행 보조 앱" width="100%">
 
-중앙대학교 소프트웨어학부 캡스톤디자인(1) 3조 「시각 정보의 청각 변환을 활용한 시각장애인 보행 보조 서비스」 · 2026-09-10 ~ 2026-12-04 · [기술보고서](docs/references/final/36_기술보고서.pdf) · [최종 발표자료](docs/references/final/39_최종_발표자료.pdf)
+중앙대학교 소프트웨어학부 캡스톤디자인(1) 3조 「시각 정보의 청각 변환을 활용한 시각장애인 보행 보조 서비스」 · 2026-09-10 ~ 2026-12-04 · [기술보고서](docs/references/final/36_기술보고서.pdf) · [최종 발표자료](docs/references/final/39_최종_발표자료.pdf) · [개발 안내](docs/DEVELOPMENT.md)
 
 ## 무엇을 하나
 
@@ -125,6 +125,8 @@ ARCore가 초당 약 30번 카메라 자세, 깊이 영상(160×90), 카메라 �
 
 ## 직접 해 보기
 
+준비부터 녹화·분석까지 전체 절차는 [개발 안내](docs/DEVELOPMENT.md)에 있다.
+
 ### PC만 (JDK 17 이상, 기기·SDK 없이)
 
 녹화를 앱과 같은 코드로 다시 돌려 카메라 영상, 위에서 본 지도, 소리를 함께 보고 듣는다(헤드폰 권장).
@@ -158,7 +160,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-viewer.ps1
 
 - 세션 ID 끝은 모두 `_S01`이지만 실제 장면은 각 세션의 정답 파일이 기준이다(본문 표의 두 세션은 S02, S07).
 - `setup-viewer.ps1`은 Git이나 JDK가 없으면 winget으로 설치하고(패키지 약관에 대신 동의) 사용자 `JAVA_HOME`을 정한다. 아무것도 바꾸지 않고 확인만 하려면 `-CheckOnly`를 붙인다. Windows가 아니면 JDK와 git을 직접 설치하고 `./gradlew`로 같은 작업을 돌린다.
-- viewer의 기본 설정은 PC 재생 기준선이라 앱 기본 설정과 다르다. 화면 읽는 법과 세션 목록은 [DEVELOPMENT §1.7](docs/DEVELOPMENT.md#17-기기-없이-개발하기-평가-guiviewer-사용법)과 [testdata/README](testdata/README.md)에 있다.
+- viewer의 기본 설정은 PC 재생 기준선이라 앱 기본 설정과 다르다. 화면 읽는 법과 세션 목록은 [개발 안내 §1.7](docs/DEVELOPMENT.md#17-기기-없이-개발하기-평가-guiviewer-사용법)과 [testdata/README](testdata/README.md)에 있다.
 - 음성 안내는 노면 모델과 말 소리(S10의 TTS로 만든 소리 모음)가 저장소에 없어 PC 재생에서 나지 않는다. 결과 표의 실외 걷기 녹화와 기기 실행 기록도 git 밖이라, 분석 스크립트([tools/analysis](tools/analysis/README.md))가 있어도 저장소만으로 표를 다시 낼 수는 없다.
 
 </details>
@@ -170,7 +172,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Andro
 .\gradlew.bat :app:installDebug                                         # 개발용 빌드
 ```
 
-처리 시간 측정·데모용 빌드는 `:app:installBench`다. **HEARSPACE**는 사용자 모드(두 번 탭·길게 누르기), **HEARSPACE Dev**는 녹화·실시간·재생 개발 화면이다. 절차는 [DEVELOPMENT §1](docs/DEVELOPMENT.md#1-실행해-보기-재현)에 있다.
+처리 시간 측정·데모용 빌드는 `:app:installBench`다. **HEARSPACE**는 사용자 모드(두 번 탭·길게 누르기), **HEARSPACE Dev**는 녹화·실시간·재생 개발 화면이다. 절차는 [개발 안내 §1.1~§1.4](docs/DEVELOPMENT.md#11-pc-준비-windows-11)에 있다.
 
 ## 저장소
 
@@ -221,7 +223,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Andro
 <details>
 <summary>CI, 에이전트 지침, 인용 표기</summary>
 
-- CI(GitHub Actions)는 PR마다 에이전트 지침 짝, core·viewer 시험, 분석 도구 자체 점검을 돌린다. 알고리즘은 먼저 core의 합성 장면 시험으로, 다음에 녹화 재생으로 확인했다. 개발 규칙은 [DEVELOPMENT §2·§3](docs/DEVELOPMENT.md#2-개발-안내)에 있다.
+- CI(GitHub Actions)는 PR마다 에이전트 지침 짝, core·viewer 시험, 분석 도구 자체 점검을 돌린다. 알고리즘은 먼저 core의 합성 장면 시험으로, 다음에 녹화 재생으로 확인했다. 개발 규칙은 [개발 안내 §2·§3](docs/DEVELOPMENT.md#2-개발-안내)에 있다.
 - 두 에이전트는 같은 지침을 [`CLAUDE.md`](CLAUDE.md)와 [`AGENTS.md`](AGENTS.md)로 읽고, CI가 두 파일이 같은지 검사한다.
 - 검토 문서는 M12.2(2026-10-10)부터 목표마다 제안서, 마일스톤마다 설계·결과 문서로 모두 109개이고, 그중 대표 5개를 저장소에 두었다.
 - DECISIONS와 IMPROVE_SPEC의 따옴표 인용은 개발자의 말 원문이고, 2026-12-05 정리에서 18곳만 따옴표 없는 요약("사용자 지적: …")으로 바꿨다.
