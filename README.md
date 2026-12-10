@@ -1,6 +1,6 @@
 <img src="docs/images/poster.png" alt="HEARSPACE: 흰지팡이와 함께, 폰 하나로 앞을 듣는 시각장애인 보행 보조 앱" width="100%">
 
-중앙대학교 소프트웨어학부 캡스톤디자인(1) 3조 「시각 정보의 청각 변환을 활용한 시각장애인 보행 보조 서비스」 · 2026-09-10 ~ 2026-12-04 · [기술보고서](docs/references/final/36_기술보고서.pdf) · [최종 발표자료](docs/references/final/39_최종_발표자료.pdf) · [개발 안내](docs/DEVELOPMENT.md)
+중앙대학교 소프트웨어학부 캡스톤디자인(1) 3조 「시각 정보의 청각 변환을 활용한 시각장애인 보행 보조 서비스」 · 2026-09-10 ~ 2026-12-04 · [최종보고서](docs/references/final/41_최종보고서.pdf) · [개발 문서](docs/references/final/42_개발문서.pdf) · [기술보고서](docs/references/final/36_기술보고서.pdf) · [최종 발표자료](docs/references/final/39_최종_발표자료.pdf) · [개발 안내](docs/DEVELOPMENT.md)
 
 ## 무엇을 하나
 
@@ -94,7 +94,7 @@ ARCore가 초당 약 30번 카메라 자세, 깊이 영상(160×90), 카메라 �
 - **S10 설정 묶음(12-01).** 데모 전 기기 설정 묶음을 만들었는데, 이 S10에서 실제로 바뀌는 것은 애니메이션 끔과 백그라운드 앱 정리뿐이었다. 10분 실내 비교로는 효과를 가르지 못했다.
 - **리허설(12-02).** 900 ms 한도에서도 켠 지 4~7분 뒤 정보 나이 중앙값이 353~584 ms로 늘고 확인 불가가 1분 단위로 최대 29%였다. 원인은 확인하지 않았다.
 - **동영상 데모(12-03~04).** 차 장면은 공개 영상을 재현해 앱 규칙으로 만든 소리이고, 신호 장면은 녹화를 PC에서 재생한 소리다.
-- **최종 데모(12-04).** 진행안은 [references 38](docs/references/final/38_최종_데모_진행안.pdf), 발표자료는 [references 39](docs/references/final/39_최종_발표자료.pdf)에 있다. 데모 결과는 따로 기록하지 않았다.
+- **최종 데모(12-04).** 진행안은 [references 38](docs/references/final/38_최종_데모_진행안.pdf), 발표자료는 [references 39](docs/references/final/39_최종_발표자료.pdf)에 있다. 장면별 결과는 따로 기록하지 않았고, 데모 뒤 질의응답과 중계 서버 기록은 [references 41 최종보고서](docs/references/final/41_최종보고서.pdf)에 있다.
 
 </details>
 
@@ -181,7 +181,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Andro
 | `core/` | 알고리즘 전부(순수 Kotlin): 깊이 처리, 복셀 지도, 추적, 안내 판단, HRTF, 상황·말 규칙, 녹화 재생 | 17,196 · 595 |
 | `app/` | Android 앱: ARCore 입력, 오디오, 노면 모델, TTS, 화면, 녹화 | 6,023 · 22 |
 | `viewer/` | PC 평가 GUI(Kotlin + Swing)와 데모 도구. 알고리즘 없음 | 3,187 · 24 |
-| `tools/` | Python·PowerShell: 분석, 준비 스크립트, 노면 모델 학습, core로 옮기기 전 프로토타입 4개 | 9,605 · 프로토타입 3,473 |
+| `tools/` | Python·PowerShell: 분석, 준비 스크립트, 노면 모델 학습, core로 옮기기 전 프로토타입 4개 | 8,920 · 프로토타입 3,473 |
 | `testdata/` | 대표 녹화 경량본 65개(`arcore.mp4` 제외)와 정답 주석 | — |
 
 줄 수는 2026-12-05 기준, 빈 줄과 시험 코드를 뺀 Kotlin·Python 줄이다. 시험은 `@Test` 수다.
@@ -212,7 +212,7 @@ powershell -ExecutionPolicy Bypass -File tools\setup\setup-windows.ps1   # Andro
 | `docs/guides/` | 도구 안내서: [음원 기록 내보내기](docs/guides/SONIFICATION_EXPORT.md), [TTS 상태 안내](docs/guides/TTS_STATUS_GUIDANCE.md), [가상 장애물 TTS 시험](docs/guides/VIRTUAL_TTS_TEST.md), [viewer 등장·소실 효과음](docs/guides/VIEWER_OBJECT_CUES.md) |
 | [`tools/analysis/`](tools/analysis/README.md) | 분석 스크립트 사용법 |
 
-과제 제출 문서 가운데 처음 볼 것: [01 프로포절](docs/references/planning/01_프로포절.pdf), [36 기술보고서](docs/references/final/36_기술보고서.pdf), [38 최종 데모 진행안](docs/references/final/38_최종_데모_진행안.pdf), [39 최종 발표자료](docs/references/final/39_최종_발표자료.pdf).
+과제 제출 문서 가운데 처음 볼 것: [41 최종보고서](docs/references/final/41_최종보고서.pdf), [42 개발 문서](docs/references/final/42_개발문서.pdf), [01 프로포절](docs/references/planning/01_프로포절.pdf), [36 기술보고서](docs/references/final/36_기술보고서.pdf), [38 최종 데모 진행안](docs/references/final/38_최종_데모_진행안.pdf), [39 최종 발표자료](docs/references/final/39_최종_발표자료.pdf).
 
 </details>
 
